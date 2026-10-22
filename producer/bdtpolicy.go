@@ -11,15 +11,15 @@ import (
 	"net/http"
 
 	"github.com/google/uuid"
-	"github.com/omec-project/openapi/v2"
-	"github.com/omec-project/openapi/v2/Nnrf_NFDiscovery"
-	"github.com/omec-project/openapi/v2/models"
-	"github.com/omec-project/openapi/v2/utils"
+	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/Shiva-Marshall/Tossi-libs/openapi/Nnrf_NFDiscovery"
+	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/Shiva-Marshall/Tossi-libs/openapi/utils"
 	"github.com/omec-project/pcf/consumer"
 	pcfContext "github.com/omec-project/pcf/context"
 	"github.com/omec-project/pcf/logger"
 	"github.com/omec-project/pcf/util"
-	"github.com/omec-project/util/httpwrapper"
+	"github.com/Shiva-Marshall/Tossi-libs/util/httpwrapper"
 )
 
 func HandleGetBDTPolicyContextRequest(request *httpwrapper.Request) *httpwrapper.Response {

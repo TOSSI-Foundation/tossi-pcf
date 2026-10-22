@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/omec-project/openapi/v2/models"
+	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
 )
 
 // The SMF advertises the base resource and routes the callback one segment below it.

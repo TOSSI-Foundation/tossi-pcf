@@ -18,8 +18,8 @@ import (
 	"time"
 
 	"github.com/gin-contrib/cors"
-	openapiLogger "github.com/omec-project/openapi/v2/logger"
-	nrfCache "github.com/omec-project/openapi/v2/nrfcache"
+	openapiLogger "github.com/Shiva-Marshall/Tossi-libs/openapi/logger"
+	nrfCache "github.com/Shiva-Marshall/Tossi-libs/openapi/nrfcache"
 	"github.com/omec-project/pcf/ampolicy"
 	"github.com/omec-project/pcf/bdtpolicy"
 	"github.com/omec-project/pcf/callback"
@@ -37,8 +37,8 @@ import (
 	"github.com/omec-project/pcf/smpolicy"
 	"github.com/omec-project/pcf/uepolicy"
 	"github.com/omec-project/pcf/util"
-	"github.com/omec-project/util/http2_util"
-	utilLogger "github.com/omec-project/util/logger"
+	"github.com/Shiva-Marshall/Tossi-libs/util/http2_util"
+	utilLogger "github.com/Shiva-Marshall/Tossi-libs/util/logger"
 	"github.com/urfave/cli/v3"
 )
 

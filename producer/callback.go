@@ -9,13 +9,13 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/omec-project/openapi/v2/models"
-	nrfCache "github.com/omec-project/openapi/v2/nrfcache"
-	"github.com/omec-project/openapi/v2/utils"
+	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	nrfCache "github.com/Shiva-Marshall/Tossi-libs/openapi/nrfcache"
+	"github.com/Shiva-Marshall/Tossi-libs/openapi/utils"
 	"github.com/omec-project/pcf/consumer"
 	pcfContext "github.com/omec-project/pcf/context"
 	"github.com/omec-project/pcf/logger"
-	"github.com/omec-project/util/httpwrapper"
+	"github.com/Shiva-Marshall/Tossi-libs/util/httpwrapper"
 )
 
 var (

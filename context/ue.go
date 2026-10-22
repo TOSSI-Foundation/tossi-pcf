@@ -13,9 +13,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/omec-project/openapi/v2/models"
+	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
 	"github.com/omec-project/pcf/logger"
-	"github.com/omec-project/util/idgenerator"
+	"github.com/Shiva-Marshall/Tossi-libs/util/idgenerator"
 )
 
 // key is supi

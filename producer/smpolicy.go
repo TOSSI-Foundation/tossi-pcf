@@ -15,16 +15,16 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/omec-project/openapi/v2"
-	"github.com/omec-project/openapi/v2/models"
-	"github.com/omec-project/openapi/v2/utils"
+	"github.com/Shiva-Marshall/Tossi-libs/openapi"
+	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/Shiva-Marshall/Tossi-libs/openapi/utils"
 	pcfContext "github.com/omec-project/pcf/context"
 	"github.com/omec-project/pcf/logger"
 	stats "github.com/omec-project/pcf/metrics"
 	"github.com/omec-project/pcf/polling"
 	"github.com/omec-project/pcf/util"
-	"github.com/omec-project/util/httpwrapper"
-	"github.com/omec-project/util/idgenerator"
+	"github.com/Shiva-Marshall/Tossi-libs/util/httpwrapper"
+	"github.com/Shiva-Marshall/Tossi-libs/util/idgenerator"
 )
 
 var getSlicePccPolicy = polling.GetSlicePccPolicy
