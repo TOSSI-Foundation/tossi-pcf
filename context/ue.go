@@ -14,8 +14,8 @@ import (
 	"sync"
 
 	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/omec-project/pcf/logger"
 	"github.com/Shiva-Marshall/Tossi-libs/util/idgenerator"
+	"github.com/omec-project/pcf/logger"
 )
 
 // key is supi

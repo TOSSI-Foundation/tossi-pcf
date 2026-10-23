@@ -22,10 +22,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/gin-gonic/gin"
 	"github.com/Shiva-Marshall/Tossi-libs/openapi/utils"
-	"github.com/omec-project/pcf/logger"
 	utilLogger "github.com/Shiva-Marshall/Tossi-libs/util/logger"
+	"github.com/gin-gonic/gin"
+	"github.com/omec-project/pcf/logger"
 )
 
 // Route is the information for every URI.

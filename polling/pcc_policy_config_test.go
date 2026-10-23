@@ -18,8 +18,8 @@ import (
 	"github.com/Shiva-Marshall/Tossi-libs/openapi"
 	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
 	"github.com/Shiva-Marshall/Tossi-libs/openapi/nfConfigApi"
-	"github.com/omec-project/pcf/util"
 	"github.com/Shiva-Marshall/Tossi-libs/util/idgenerator"
+	"github.com/omec-project/pcf/util"
 )
 
 // pccPoliciesForDebug converts SnssaiKey map keys to strings so the map can be JSON-marshaled for logging.
