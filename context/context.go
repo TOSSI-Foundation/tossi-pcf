@@ -215,17 +215,17 @@ func (c *PCFContext) PcfUeFindByIPv4(v4 string) *UeContext {
 
 // PcfUeFindByIPv6 Find PcfUe which Ipv6 belongs to
 func (c *PCFContext) PcfUeFindByIPv6(v6 string) *UeContext {
-	var ue *UeContext
+	var found *UeContext
 	c.UePool.Range(func(key, value interface{}) bool {
-		ue = value.(*UeContext)
+		ue := value.(*UeContext)
 		if ue.SMPolicyFindByIpv6(v6) != nil {
+			found = ue
 			return false
-		} else {
-			return true
 		}
+		return true
 	})
 
-	return ue
+	return found
 }
 
 // Find SMPolicy with AppSessionContext
@@ -276,9 +276,16 @@ func (c *PCFContext) SessionBinding(req *models.AppSessionContextReqData) (*UeSm
 	if selectedUE != nil {
 		policy, err = ueSMPolicyFindByAppSessionContext(selectedUE, req)
 	} else {
+		// Stop at the UE that owns the address. Iterating on would overwrite
+		// a match with the next UE's "not found".
 		c.UePool.Range(func(key, value interface{}) bool {
 			ue := value.(*UeContext)
-			policy, err = ueSMPolicyFindByAppSessionContext(ue, req)
+			p, e := ueSMPolicyFindByAppSessionContext(ue, req)
+			if p != nil {
+				policy, err = p, nil
+				return false
+			}
+			err = e
 			return true
 		})
 	}
