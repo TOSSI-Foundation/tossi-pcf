@@ -39,4 +39,5 @@ When using this project:
 
 ## Contact
 
-Please see [here](https://github.com/omec-project/pcf/?tab=readme-ov-file#Reach-out-to-us-through)
+Report vulnerabilities privately through this repository's GitHub security
+advisories (Security tab, "Report a vulnerability"). Do not open a public issue.
