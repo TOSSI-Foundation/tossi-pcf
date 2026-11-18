@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/omec-project/pcf/logger"
 )
 
@@ -32,12 +32,12 @@ type SendSMpolicyUpdateNotifyEvent struct {
 
 // Handle processes the SM policy update notification event.
 func (e SendSMpolicyUpdateNotifyEvent) Handle() {
-	logger.NotifyEventLog.Infoln("handle SendSMpolicyUpdateNotifyEvent")
+	logger.NotifyEventLog.Infow("SM policy changed: telling the SMF")
 	if err := SendSMPolicyUpdateNotification(e.uri, e.request); err != nil {
-		logger.NotifyEventLog.Warnf("SM Policy Update Notification Failed: %s", err.Error())
+		logger.NotifyEventLog.Warnw("SM policy update notification to the SMF failed", "error", err.Error())
 		return
 	}
-	logger.NotifyEventLog.Debugln("SM Policy Update Notification Success")
+	logger.NotifyEventLog.Debugw("SM Policy Update Notification Success")
 }
 
 // smPolicyUpdateNotificationPath is appended to the SMF's notification URI when it is not there
@@ -94,7 +94,7 @@ func SendSMPolicyUpdateNotification(uri string, request *models.SmPolicyNotifica
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
 
-	logger.NotifyEventLog.Infoln("send SM Policy Update Notification to SMF")
+	logger.NotifyEventLog.Infow("Sending an SM policy update notification to the SMF")
 	httpResponse, err := sendSMPolicyUpdateNotifyHTTPClient.Do(req)
 	if err != nil {
 		return fmt.Errorf("sending to %s: %w", uri, err)
@@ -104,7 +104,7 @@ func SendSMPolicyUpdateNotification(uri string, request *models.SmPolicyNotifica
 	}
 	defer func() {
 		if resCloseErr := httpResponse.Body.Close(); resCloseErr != nil {
-			logger.NotifyEventLog.Errorf("SM Policy Update Notification response body cannot close: %+v", resCloseErr)
+			logger.NotifyEventLog.Errorw("SM Policy Update Notification response body cannot close", "error", resCloseErr)
 		}
 	}()
 

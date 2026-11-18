@@ -9,11 +9,12 @@ package consumer
 import (
 	"context"
 	"fmt"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"net/http"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/Nnrf_NFDiscovery"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	nrfCache "github.com/Shiva-Marshall/Tossi-libs/openapi/nrfcache"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnrf_NFDiscovery"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	nrfCache "github.com/TOSSI-Foundation/Tossi-libs/openapi/nrfcache"
 	pcfContext "github.com/omec-project/pcf/context"
 	"github.com/omec-project/pcf/logger"
 	"github.com/omec-project/pcf/util"
@@ -92,7 +93,7 @@ func executeNfDiscoveryRequest(
 	if res != nil && res.Body != nil {
 		defer func() {
 			if bodyCloseErr := res.Body.Close(); bodyCloseErr != nil {
-				logger.ConsumerLog.Errorf("SearchNFInstances response body cannot close: %+v", bodyCloseErr)
+				logger.ConsumerLog.Errorw("SearchNFInstances response body cannot close", "error", bodyCloseErr)
 			}
 		}()
 	}
@@ -119,7 +120,7 @@ func executeNfDiscoveryRequest(
 			}
 			nrfSubData, problemDetails, err = CreateSubscription(nrfUri, nrfSubscriptionData)
 			if problemDetails != nil {
-				logger.ConsumerLog.Errorf("SendCreateSubscription to NRF, Problem[%+v]", problemDetails)
+				logger.ConsumerLog.Errorw("SendCreateSubscription to NRF", "problem_details", tossilog.Text(problemDetails))
 				if subscriptionErr == nil {
 					cause := problemDetails.GetCause()
 					if cause == "" {
@@ -128,7 +129,7 @@ func executeNfDiscoveryRequest(
 					subscriptionErr = fmt.Errorf("SendCreateSubscription to NRF failed: %s", cause)
 				}
 			} else if err != nil {
-				logger.ConsumerLog.Errorf("SendCreateSubscription Error[%+v]", err)
+				logger.ConsumerLog.Errorw("SendCreateSubscription failed", "error", err)
 				if subscriptionErr == nil {
 					subscriptionErr = err
 				}
@@ -156,7 +157,7 @@ func SendNFInstancesUDR(nrfUri, id string) string {
 
 	result, err := SendSearchNFInstances(nrfUri, targetNfType, requestNfType, configure)
 	if err != nil {
-		logger.Consumerlog.Error(err.Error())
+		logger.Consumerlog.Errorw("Send NF instances UDR failed", "error", err)
 		return ""
 	}
 	for _, profile := range result.NfInstances {
@@ -185,7 +186,7 @@ func SendNFInstancesAMF(nrfUri string, guami models.Guami, serviceName models.Se
 
 	result, err := SendSearchNFInstances(nrfUri, targetNfType, requestNfType, configure)
 	if err != nil {
-		logger.Consumerlog.Error(err.Error())
+		logger.Consumerlog.Errorw("Send NF instances AMF failed", "error", err)
 		return ""
 	}
 	for _, profile := range result.NfInstances {
@@ -201,7 +202,7 @@ var DiscoverUdr = func() {
 	}
 
 	if resp, err := SendSearchNFInstances(self.NrfUri, models.NFTYPE_UDR, models.NFTYPE_PCF, configure); err != nil {
-		logger.ConsumerLog.Errorln(err)
+		logger.ConsumerLog.Errorw("Send NF instances AMF failed", "error", err)
 	} else {
 		for _, nfProfile := range resp.NfInstances {
 			udruri := util.SearchNFServiceUri(nfProfile, models.SERVICENAME_NUDR_DR, models.NFSERVICESTATUS_REGISTERED)

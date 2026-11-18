@@ -61,7 +61,7 @@ func init() {
 	pcfStats = initPcfStats()
 
 	if err := pcfStats.register(); err != nil {
-		logger.InitLog.Errorln("PCF Stats register failed")
+		logger.InitLog.Errorw("PCF Stats register failed")
 	}
 }
 
@@ -69,7 +69,7 @@ func init() {
 func InitMetrics() {
 	http.Handle("/metrics", promhttp.Handler())
 	if err := http.ListenAndServe(":8080", nil); err != nil {
-		logger.InitLog.Errorf("Could not open metrics port: %v", err)
+		logger.InitLog.Errorw("Could not open metrics port", "error", err)
 	}
 }
 

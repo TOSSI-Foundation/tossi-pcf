@@ -17,10 +17,10 @@ import (
 	"syscall"
 	"time"
 
-	openapiLogger "github.com/Shiva-Marshall/Tossi-libs/openapi/logger"
-	nrfCache "github.com/Shiva-Marshall/Tossi-libs/openapi/nrfcache"
-	"github.com/Shiva-Marshall/Tossi-libs/util/http2_util"
-	utilLogger "github.com/Shiva-Marshall/Tossi-libs/util/logger"
+	openapiLogger "github.com/TOSSI-Foundation/Tossi-libs/openapi/logger"
+	nrfCache "github.com/TOSSI-Foundation/Tossi-libs/openapi/nrfcache"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/http2_util"
+	utilLogger "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"github.com/gin-contrib/cors"
 	"github.com/omec-project/pcf/ampolicy"
 	"github.com/omec-project/pcf/bdtpolicy"
@@ -72,7 +72,7 @@ func (pcf *PCF) Initialize(c *cli.Command) error {
 
 	absPath, err := filepath.Abs(config.cfg)
 	if err != nil {
-		logger.CfgLog.Errorln(err)
+		logger.CfgLog.Errorw("Initialize failed", "error", err)
 		return err
 	}
 
@@ -94,7 +94,7 @@ func (pcf *PCF) Initialize(c *cli.Command) error {
 func (pcf *PCF) setLogLevel() {
 	cfgLogger := factory.PcfConfig.Logger
 	if cfgLogger == nil {
-		logger.InitLog.Warnln("PCF config without log level setting")
+		logger.InitLog.Warnw("No log level in the configuration: using the default")
 		return
 	}
 
@@ -104,7 +104,7 @@ func (pcf *PCF) setLogLevel() {
 }
 
 func (pcf *PCF) Start() {
-	logger.InitLog.Infoln("server started")
+	logger.InitLog.Infow("Starting the NF services")
 	router := utilLogger.NewGinWithZap(logger.GinLog)
 
 	bdtpolicy.AddService(router)
@@ -131,7 +131,7 @@ func (pcf *PCF) Start() {
 	}))
 
 	if err := notifyevent.RegisterNotifyDispatcher(); err != nil {
-		logger.InitLog.Errorln("register NotifyDispatcher error")
+		logger.InitLog.Errorw("Register NotifyDispatcher error")
 	}
 
 	self := pcfContext.PCF_Self()
@@ -140,7 +140,7 @@ func (pcf *PCF) Start() {
 	addr := fmt.Sprintf("%s:%d", self.BindingIPv4, self.SBIPort)
 
 	if self.EnableNrfCaching {
-		logger.InitLog.Infoln("enable NRF caching feature")
+		logger.InitLog.Infow("NRF discovery cache on")
 		nrfCache.InitNrfCaching(self.NrfCacheEvictionInterval*time.Second, consumer.SendNfDiscoveryToNrf)
 	}
 
@@ -152,6 +152,10 @@ func (pcf *PCF) Start() {
 		defer wg.Done()
 		polling.StartPollingService(ctx, factory.PcfConfig.Configuration.WebuiUri, nfProfileConfigChan)
 	}()
+	if factory.PcfConfig.Configuration.EnableNfLoadReport {
+		cpus := nfregistration.EnableLoadReport(factory.PcfConfig.Configuration.NfLoadCpus)
+		logger.InitLog.Infow("NF load is reported in the NRF heartbeat, as a percentage of the CPUs", "cpus", cpus)
+	}
 	go func() {
 		defer wg.Done()
 		nfregistration.StartNfRegistrationService(ctx, nfProfileConfigChan)
@@ -168,12 +172,12 @@ func (pcf *PCF) Start() {
 	sslLog := filepath.Dir(factory.PcfConfig.CfgLocation) + "/sslkey.log"
 	server, err := http2_util.NewServer(addr, sslLog, router)
 	if server == nil {
-		logger.InitLog.Errorf("initialize HTTP server failed: %+v", err)
+		logger.InitLog.Errorw("Initialize HTTP server failed", "error", err)
 		return
 	}
 
 	if err != nil {
-		logger.InitLog.Warnf("initialize HTTP server: +%v", err)
+		logger.InitLog.Warnw("SBI server could not be set up", "error", err)
 	}
 
 	serverScheme := factory.PcfConfig.Configuration.Sbi.Scheme
@@ -183,19 +187,19 @@ func (pcf *PCF) Start() {
 	case "https":
 		err = server.ListenAndServeTLS(self.PEM, self.Key)
 	default:
-		logger.InitLog.Fatalf("HTTP server setup failed: invalid server scheme %+v", serverScheme)
+		logger.InitLog.Fatalw("HTTP server setup failed: invalid server scheme", "server_scheme", utilLogger.Text(serverScheme))
 		return
 	}
 
 	if err != nil {
-		logger.InitLog.Fatalf("HTTP server setup failed: %+v", err)
+		logger.InitLog.Fatalw("HTTP server setup failed", "error", err)
 	}
 }
 
 func (pcf *PCF) Terminate(cancelServices context.CancelFunc, wg *sync.WaitGroup) {
-	logger.InitLog.Infof("terminating PCF")
+	logger.InitLog.Infow("TossiCore PCF stopping")
 	cancelServices()
 	nfregistration.DeregisterNF()
 	wg.Wait()
-	logger.InitLog.Infoln("PCF terminated")
+	logger.InitLog.Infow("TossiCore PCF stopped")
 }

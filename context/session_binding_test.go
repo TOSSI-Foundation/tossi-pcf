@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 )
 
 func ueWithSession(supi, ipv4 string) *UeContext {
@@ -54,5 +54,18 @@ func TestPcfUeFindByIPv6ReturnsNilWhenUnknown(t *testing.T) {
 	c.UePool.Store("imsi-001010100007501", ueWithSession("imsi-001010100007501", "192.168.100.1"))
 	if ue := c.PcfUeFindByIPv6("2001:db8::1/64"); ue != nil {
 		t.Fatalf("PcfUeFindByIPv6 returned %s for an unknown prefix", ue.Supi)
+	}
+}
+
+// An address no UE holds finds no UE (2026-11-12: the UE looked at last was returned).
+func TestPcfUeFindByIPv4ReturnsNilWhenUnknown(t *testing.T) {
+	c := &PCFContext{}
+	c.UePool.Store("imsi-001010100007501", ueWithSession("imsi-001010100007501", "192.168.100.1"))
+	c.UePool.Store("imsi-001010100007502", ueWithSession("imsi-001010100007502", "192.168.100.2"))
+	if ue := c.PcfUeFindByIPv4("192.168.100.9"); ue != nil {
+		t.Fatalf("PcfUeFindByIPv4 returned %s for an unknown address", ue.Supi)
+	}
+	if ue := c.PcfUeFindByIPv4("192.168.100.2"); ue == nil || ue.Supi != "imsi-001010100007502" {
+		t.Fatalf("PcfUeFindByIPv4 did not find the holder of 192.168.100.2: %v", ue)
 	}
 }

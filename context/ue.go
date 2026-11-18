@@ -7,14 +7,15 @@ package context
 
 import (
 	"fmt"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"math"
 	"reflect"
 	"strconv"
 	"strings"
 	"sync"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/Shiva-Marshall/Tossi-libs/util/idgenerator"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/idgenerator"
 	"github.com/omec-project/pcf/logger"
 )
 
@@ -117,7 +118,11 @@ type UeSmPolicyData struct {
 
 // NewUeAMPolicyData returns created UeAMPolicyData data and insert this data to Ue.AMPolicyData with assolId as key
 func (ue *UeContext) NewUeAMPolicyData(assolId string, req models.PolicyAssociationRequest) *UeAMPolicyData {
-	ue.Gpsi = req.GetGpsi()
+	// An AM policy request without a GPSI must not erase the one already known:
+	// IMS app-sessions are bound to their subscriber by it.
+	if gpsi := req.GetGpsi(); gpsi != "" {
+		ue.Gpsi = gpsi
+	}
 	ue.Pei = req.GetPei()
 	ue.GroupIds = req.GetGroupIds()
 	ue.AMPolicyData[assolId] = &UeAMPolicyData{
@@ -202,6 +207,14 @@ func (policy *UeSmPolicyData) RemovePccRule(pccRuleId string, deletedSmPolicyDec
 				delete(decision.GetQosDecs(), id)
 				if len(decision.GetQosDecs()) == 0 {
 					decision.QosDecs = nil
+				}
+				if deletedSmPolicyDec != nil {
+					if deletedSmPolicyDec.QosDecs == nil {
+						m := make(map[string]models.QosData)
+						deletedSmPolicyDec.QosDecs = &m
+					}
+					qosDecs := *deletedSmPolicyDec.QosDecs
+					qosDecs[id] = models.QosData{}
 				}
 			} else {
 				break
@@ -455,7 +468,7 @@ func (ue *UeContext) AllocUeAppSessionId(context *PCFContext) string {
 	var allocID int64
 	var err error
 	if allocID, err = ue.AppSessionIDGenerator.Allocate(); err != nil {
-		logger.CtxLog.Warnf("allocate AppSessionId error: %+v", err)
+		logger.CtxLog.Warnw("Could not allocate an application session ID", "error", err)
 		return ""
 	}
 	appSessionID := fmt.Sprintf("%s-%d", ue.Supi, allocID)
@@ -509,13 +522,11 @@ func (ue *UeContext) SMPolicyFindByIdentifiersIpv4(
 			continue
 		}
 
-		logger.CtxLog.Debugf("smPolicy[%s] matched for IPv4: %s", id, v4)
+		logger.CtxLog.Debugw("SmPolicy matched", "sm_policy", id, "i_pv4", v4)
 		return smPolicy
 	}
 
-	logger.CtxLog.Debugf(
-		"no matching SMPolicy found for IPv4: %s, DNN: %s, IPDomain: %s, S-NSSAI: %+v",
-		v4, dnn, ipDomain, sNssai)
+	logger.CtxLog.Debugw("No matching SMPolicy found", "i_pv4", v4, "dnn", dnn, "ip_domain", ipDomain, "slice", tossilog.Lazy(sNssai))
 	return nil
 }
 

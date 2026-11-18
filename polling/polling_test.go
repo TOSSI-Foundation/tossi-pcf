@@ -21,9 +21,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/nfConfigApi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/nfConfigApi"
 	"github.com/omec-project/pcf/consumer"
 	"github.com/omec-project/pcf/util"
 )
@@ -537,6 +537,8 @@ func TestHandlePolledPolicyControl_ExpectPccConfigToBeUpdated(t *testing.T) {
 							QosId: "1",
 							Arp: &models.Arp{
 								PriorityLevel: *openapi.NewNullableInt32(openapi.PtrInt32(0)),
+								PreemptCap:    models.PREEMPTIONCAPABILITY_NOT_PREEMPT,
+								PreemptVuln:   models.PREEMPTIONVULNERABILITY_PREEMPTABLE,
 							},
 						},
 					},
@@ -568,6 +570,8 @@ func TestHandlePolledPolicyControl_ExpectPccConfigToBeUpdated(t *testing.T) {
 							QosId: "1",
 							Arp: &models.Arp{
 								PriorityLevel: *openapi.NewNullableInt32(openapi.PtrInt32(0)),
+								PreemptCap:    models.PREEMPTIONCAPABILITY_NOT_PREEMPT,
+								PreemptVuln:   models.PREEMPTIONVULNERABILITY_PREEMPTABLE,
 							},
 						},
 					},
