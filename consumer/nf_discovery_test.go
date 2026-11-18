@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/Nnrf_NFDiscovery"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnrf_NFDiscovery"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	pcfContext "github.com/omec-project/pcf/context"
 )
 

@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/omec-project/pcf/logger"
 )
 
@@ -49,13 +49,13 @@ func (d *Dispatcher) Dispatch(eventName string, data any) error {
 	d.mu.RUnlock()
 
 	if !exists {
-		logger.NotifyEventLog.Errorf("no handlers registered for event: %s", eventName)
+		logger.NotifyEventLog.Errorw("No handlers registered", "event_name", eventName)
 		return fmt.Errorf("no handlers registered for event: %s", eventName)
 	}
 
 	for _, handler := range handlers {
 		if err := handler.HandleEvent(eventName, data); err != nil {
-			logger.NotifyEventLog.Errorf("handler error for event %s: %v", eventName, err)
+			logger.NotifyEventLog.Errorw("Handler failed", "event_name", eventName, "error", err)
 			return fmt.Errorf("handler error for event %s: %w", eventName, err)
 		}
 	}
@@ -77,7 +77,7 @@ func RegisterNotifyDispatcher() error {
 
 func DispatchSendSMPolicyUpdateNotifyEvent(uri string, request *models.SmPolicyNotification) {
 	if uri == "" {
-		logger.NotifyEventLog.Errorf("DispatchSendSMPolicyUpdateNotifyEvent: empty uri")
+		logger.NotifyEventLog.Errorw("DispatchSendSMPolicyUpdateNotifyEvent: empty uri")
 		return
 	}
 	if uri[len(uri)-1] == '/' {
@@ -86,9 +86,9 @@ func DispatchSendSMPolicyUpdateNotifyEvent(uri string, request *models.SmPolicyN
 	if len(uri) < len(updateNotifyURI) || uri[len(uri)-len(updateNotifyURI):] != updateNotifyURI {
 		uri = fmt.Sprintf("%s%s", uri, updateNotifyURI)
 	}
-	logger.NotifyEventLog.Debugf("DispatchSendSMPolicyUpdateNotifyEvent uri [%s]", uri)
+	logger.NotifyEventLog.Debugw("DispatchSendSMPolicyUpdateNotifyEvent uri", "uri", uri)
 	if notifyDispatcher == nil {
-		logger.NotifyEventLog.Errorf("notifyDispatcher is nil")
+		logger.NotifyEventLog.Errorw("NotifyDispatcher is nil")
 		return
 	}
 	err := notifyDispatcher.Dispatch(SendSMpolicyUpdateNotifyEventName, SendSMpolicyUpdateNotifyEvent{
@@ -96,6 +96,6 @@ func DispatchSendSMPolicyUpdateNotifyEvent(uri string, request *models.SmPolicyN
 		request: request,
 	})
 	if err != nil {
-		logger.NotifyEventLog.Errorln(err)
+		logger.NotifyEventLog.Errorw("Dispatch send SM policy update notify event failed", "error", err)
 	}
 }

@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	pcfContext "github.com/omec-project/pcf/context"
 	"github.com/omec-project/pcf/factory"
 	"github.com/omec-project/pcf/internal/notifyevent"
@@ -92,7 +92,7 @@ func NotifyEstablishedSessions() {
 	// from then on, and the reassurance that it "will be picked up by the next change" would be
 	// exactly wrong.
 	if !inFlight.CompareAndSwap(false, true) {
-		logger.SMpolicylog.Warnf("a policy notification fan-out is already running; this change will be recomputed when it finishes")
+		logger.SMpolicylog.Warnw("Policy notifications already in progress: this change is recomputed when they finish")
 		return
 	}
 
@@ -110,7 +110,7 @@ func NotifyEstablishedSessions() {
 
 		pending := recomputeChangedSessions()
 		if len(pending) == 0 {
-			logger.SMpolicylog.Debugln("policy changed but no established session's decision moved")
+			logger.SMpolicylog.Debugw("Policy changed but no established session's decision moved")
 			return
 		}
 
@@ -185,8 +185,7 @@ func recomputeChangedSessions() []pendingNotification {
 			// still references them and never crediting its GBR back. Reaching these sessions needs
 			// provenance the decision does not yet carry.
 			if smPolicy.HasAppSessions() {
-				logger.SMpolicylog.Infof("session %s is managed by an application function; leaving its policy alone",
-					smPolicyID)
+				logger.SMpolicylog.Infow("Session managed by an application function: its policy is left alone", "session", smPolicyID)
 				continue
 			}
 
@@ -199,16 +198,14 @@ func recomputeChangedSessions() []pendingNotification {
 			// never be visible again.
 			notifyURI := ctx.GetNotificationUri()
 			if notifyURI == "" {
-				logger.SMpolicylog.Warnf("session %s has no notification URI; it cannot be told about a policy change",
-					smPolicyID)
+				logger.SMpolicylog.Warnw("Session has no notification URI: it cannot be told about a policy change", "session", smPolicyID)
 				continue
 			}
 
 			recomputed, problem := buildSmPolicyDecision(
 				ue.Supi, sliceInfo, ctx.GetDnn(), ctx.SubsSessAmbr, ctx.SubsDefQos)
 			if problem != nil || recomputed == nil {
-				logger.SMpolicylog.Warnf("could not recompute policy for session %s: %v",
-					smPolicyID, problem)
+				logger.SMpolicylog.Warnw("Policy not recomputed for a session", "session", smPolicyID, "error", problem)
 				continue
 			}
 
@@ -274,8 +271,7 @@ func dispatchPaced(pending []pendingNotification) {
 	}
 	interval := time.Second / time.Duration(rate)
 
-	logger.SMpolicylog.Infof("notifying %d established sessions of a policy change at %d/s",
-		len(pending), rate)
+	logger.SMpolicylog.Infow("Telling the established sessions about a policy change", "sessions", len(pending), "per_second", rate)
 
 	var delivered, failed, skipped, consecutiveFailures int
 
@@ -285,8 +281,7 @@ func dispatchPaced(pending []pendingNotification) {
 		// function that claims the session meanwhile installs its PCC rules into the very decision
 		// this notification carries a replacement for, and the SMF would be told to drop them.
 		if p.smPolicy.HasAppSessions() || p.smPolicy.PolicyDecision != p.basedOn {
-			logger.SMpolicylog.Infof("session %s changed while it was queued; leaving it to the next policy change",
-				p.smPolicyID)
+			logger.SMpolicylog.Infow("Session changed while queued: it is left to the next policy change", "session", p.smPolicyID)
 			skipped++
 			continue
 		}
@@ -294,8 +289,7 @@ func dispatchPaced(pending []pendingNotification) {
 		notification := p.notification
 		if err := sendNotification(p.notifyURI, &notification); err != nil {
 			failed++
-			logger.SMpolicylog.Warnf("session %s was not told about the policy change: %v",
-				p.smPolicyID, err)
+			logger.SMpolicylog.Warnw("Session not told about the policy change", "session", p.smPolicyID, "error", err)
 
 			// Only a failure that says something about the far end counts toward giving up. A
 			// session the SMF no longer holds answers 404 while every other session is fine, and
@@ -312,8 +306,7 @@ func dispatchPaced(pending []pendingNotification) {
 			// not answering, and every one of them would fail the same way.
 			if consecutiveFailures >= maxConsecutiveNotifyFailures {
 				notAttempted := len(pending) - i - 1
-				logger.SMpolicylog.Errorf("giving up after %d consecutive failures: %d of %d sessions keep their previous policy until it changes again",
-					consecutiveFailures, failed+skipped+notAttempted, len(pending))
+				logger.SMpolicylog.Errorw("Giving up after consecutive failures of sessions keep their previous policy until it changes again", "consecutive_failures", consecutiveFailures, "not_attempted", failed+skipped+notAttempted, "pending_count", len(pending))
 				metrics.AddPcfPolicyNotifyStats("failed", failed)
 				metrics.AddPcfPolicyNotifyStats("abandoned", notAttempted)
 				metrics.AddPcfPolicyNotifyStats("skipped", skipped)
@@ -334,8 +327,7 @@ func dispatchPaced(pending []pendingNotification) {
 		// Not storing costs a re-notification on the next policy change, which is the same price
 		// every other session that could not be reached pays.
 		if p.smPolicy.HasAppSessions() || p.smPolicy.PolicyDecision != p.basedOn {
-			logger.SMpolicylog.Infof("session %s was claimed while it was being notified; leaving its stored policy alone",
-				p.smPolicyID)
+			logger.SMpolicylog.Infow("Session claimed while it was being notified: its stored policy is left alone", "session", p.smPolicyID)
 		} else {
 			// Recorded only now. Until the SMF has it, this session's stored decision has to keep
 			// saying what the SMF believes, or the next recompute finds nothing to send.
@@ -348,12 +340,11 @@ func dispatchPaced(pending []pendingNotification) {
 	}
 
 	if failed > 0 || skipped > 0 {
-		logger.SMpolicylog.Warnf("policy change reached %d of %d established sessions (%d failed, %d changed while queued); the rest are retried on the next change",
-			delivered, len(pending), failed, skipped)
+		logger.SMpolicylog.Warnw("Policy change reached only part of the established sessions: the rest are retried on the next change", "reached", delivered, "sessions", len(pending), "failed", failed, "changed_while_queued", skipped)
 	} else {
 		// A fan-out takes minutes by design, so an operator watching a slice-wide change needs a
 		// line saying it finished, not only the one saying it started.
-		logger.SMpolicylog.Infof("policy change reached all %d established sessions", delivered)
+		logger.SMpolicylog.Infow("Policy change delivered to every established session", "sessions", delivered)
 	}
 	metrics.AddPcfPolicyNotifyStats("delivered", delivered)
 	metrics.AddPcfPolicyNotifyStats("failed", failed)

@@ -12,9 +12,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/Nnrf_NFManagement"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnrf_NFManagement"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	pcfContext "github.com/omec-project/pcf/context"
 	"github.com/omec-project/pcf/logger"
 )
@@ -51,7 +51,7 @@ func getNfProfile(pcfContext *pcfContext.PCFContext, nfProfileDynamicConfig NfPr
 
 	var dnnList []string
 	if len(nfProfileDynamicConfig.Dnns) == 0 {
-		logger.ConsumerLog.Warnln("DNN list has not been configured")
+		logger.ConsumerLog.Warnw("No DNN list configured")
 	} else {
 		dnnList = make([]string, 0, len(nfProfileDynamicConfig.Dnns))
 		for dnn := range nfProfileDynamicConfig.Dnns {
@@ -100,21 +100,21 @@ var SendRegisterNFInstance = func(nfProfileDynamicConfig NfProfileDynamicConfig)
 	defer func() {
 		if res.Body != nil {
 			if closeErr := res.Body.Close(); closeErr != nil {
-				logger.ConsumerLog.Errorf("RegisterNFInstance response body cannot close: %+v", closeErr)
+				logger.ConsumerLog.Errorw("RegisterNFInstance response body cannot close", "error", closeErr)
 			}
 		}
 	}()
 
 	switch res.StatusCode {
 	case http.StatusOK: // NFUpdate
-		logger.ConsumerLog.Debugln("PCF NF profile updated with complete replacement")
+		logger.ConsumerLog.Debugw("PCF NF profile updated with complete replacement")
 		return receivedNfProfile, "", nil
 	case http.StatusCreated: // NFRegister
 		resourceUri := res.Header.Get("Location")
 		resourceNrfUri = resourceUri[:strings.Index(resourceUri, "/nnrf-nfm/")]
 		retrieveNfInstanceId := resourceUri[strings.LastIndex(resourceUri, "/")+1:]
 		self.NfId = retrieveNfInstanceId
-		logger.ConsumerLog.Debugln("PCF NF profile registered to the NRF")
+		logger.ConsumerLog.Debugw("PCF NF profile registered to the NRF")
 		return receivedNfProfile, resourceNrfUri, nil
 	default:
 		return receivedNfProfile, "", fmt.Errorf("unexpected status code returned by the NRF %d", res.StatusCode)
@@ -122,7 +122,7 @@ var SendRegisterNFInstance = func(nfProfileDynamicConfig NfProfileDynamicConfig)
 }
 
 var SendDeregisterNFInstance = func() error {
-	logger.ConsumerLog.Infoln("send Deregister NFInstance")
+	logger.ConsumerLog.Infow("Deregistering from the NRF")
 
 	pcfSelf := pcfContext.PCF_Self()
 	// Set client and set url
@@ -145,7 +145,7 @@ var SendDeregisterNFInstance = func() error {
 	defer func() {
 		if res.Body != nil {
 			if closeErr := res.Body.Close(); closeErr != nil {
-				logger.ConsumerLog.Errorf("DeregisterNFInstance response body cannot close: %+v", closeErr)
+				logger.ConsumerLog.Errorw("DeregisterNFInstance response body cannot close", "error", closeErr)
 			}
 		}
 	}()
@@ -156,7 +156,7 @@ var SendDeregisterNFInstance = func() error {
 }
 
 var SendUpdateNFInstance = func(patchItem []models.PatchItem) (nfProfile *models.NFProfile, problemDetails *models.ProblemDetails, err error) {
-	logger.Consumerlog.Debugln("send Update NFInstance")
+	logger.Consumerlog.Debugw("Send Update NFInstance")
 
 	pcfSelf := pcfContext.PCF_Self()
 	configuration := Nnrf_NFManagement.NewConfiguration()
@@ -175,7 +175,7 @@ var SendUpdateNFInstance = func(patchItem []models.PatchItem) (nfProfile *models
 		defer func() {
 			if res.Body != nil {
 				if resCloseErr := res.Body.Close(); resCloseErr != nil {
-					logger.Consumerlog.Errorf("UpdateNFInstance response cannot close: %+v", resCloseErr)
+					logger.Consumerlog.Errorw("UpdateNFInstance response cannot close", "error", resCloseErr)
 				}
 			}
 		}()
@@ -191,7 +191,7 @@ var SendUpdateNFInstance = func(patchItem []models.PatchItem) (nfProfile *models
 		// problem details it is handed - the subscription path at error level in nf_discovery, the heartbeat at
 		// warn level in nfregistration - so Error here duplicated the caller's line and, for the
 		// heartbeat, was louder than the caller that decides what to do about it.
-		logger.Consumerlog.Warnf("UpdateNFInstance received error response: %v", res.Status)
+		logger.Consumerlog.Warnw("NRF refused the profile update", "status", res.Status)
 		// ErrorModel accepts the model whether the client stored it by value or by pointer. The
 		// hand-rolled assertion this replaces asked for the value type, and the client returns
 		// *GenericOpenAPIError, so it could never succeed.
@@ -207,7 +207,7 @@ var SendUpdateNFInstance = func(patchItem []models.PatchItem) (nfProfile *models
 }
 
 func SendCreateSubscription(nrfUri string, nrfSubscriptionData models.SubscriptionData) (nrfSubData *models.SubscriptionData, problemDetails *models.ProblemDetails, err error) {
-	logger.ConsumerLog.Debugln("send Create Subscription")
+	logger.ConsumerLog.Debugw("Send Create Subscription")
 
 	// Set client and set url
 	configuration := Nnrf_NFManagement.NewConfiguration()
@@ -226,7 +226,7 @@ func SendCreateSubscription(nrfUri string, nrfSubscriptionData models.Subscripti
 		defer func() {
 			if res.Body != nil {
 				if resCloseErr := res.Body.Close(); resCloseErr != nil {
-					logger.ConsumerLog.Errorf("SendCreateSubscription response cannot close: %+v", resCloseErr)
+					logger.ConsumerLog.Errorw("SendCreateSubscription response cannot close", "error", resCloseErr)
 				}
 			}
 		}()
@@ -242,7 +242,7 @@ func SendCreateSubscription(nrfUri string, nrfSubscriptionData models.Subscripti
 		// problem details it is handed - SendCreateSubscription at error level in nf_discovery, the heartbeat at
 		// warn level in nfregistration - so Error here duplicated the caller's line and, for the
 		// heartbeat, was louder than the caller that decides what to do about it.
-		logger.ConsumerLog.Warnf("SendCreateSubscription received error response: %v", res.Status)
+		logger.ConsumerLog.Warnw("NRF refused the subscription", "status", res.Status)
 		// ErrorModel accepts the model whether the client stored it by value or by pointer. The
 		// hand-rolled assertion this replaces asked for the value type, and the client returns
 		// *GenericOpenAPIError, so it could never succeed.
@@ -258,7 +258,7 @@ func SendCreateSubscription(nrfUri string, nrfSubscriptionData models.Subscripti
 }
 
 func SendRemoveSubscription(subscriptionId string) (problemDetails *models.ProblemDetails, err error) {
-	logger.ConsumerLog.Infoln("send Remove Subscription")
+	logger.ConsumerLog.Infow("Removing the NRF subscription")
 
 	pcfSelf := pcfContext.PCF_Self()
 	// Set client and set url
@@ -277,7 +277,7 @@ func SendRemoveSubscription(subscriptionId string) (problemDetails *models.Probl
 		defer func() {
 			if res.Body != nil {
 				if bodyCloseErr := res.Body.Close(); bodyCloseErr != nil {
-					logger.ConsumerLog.Errorf("RemoveSubscription response body cannot close: %+v", bodyCloseErr)
+					logger.ConsumerLog.Errorw("RemoveSubscription response body cannot close", "error", bodyCloseErr)
 				}
 			}
 		}()

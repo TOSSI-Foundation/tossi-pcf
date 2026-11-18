@@ -8,12 +8,13 @@
 package callback
 
 import (
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"net/http"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/utils"
-	"github.com/Shiva-Marshall/Tossi-libs/util/httpwrapper"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/utils"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/httpwrapper"
 	"github.com/gin-gonic/gin"
 	"github.com/omec-project/pcf/consumer"
 	pcfContext "github.com/omec-project/pcf/context"
@@ -26,7 +27,7 @@ func HTTPNfSubscriptionStatusNotify(c *gin.Context) {
 
 	requestBody, err := c.GetRawData()
 	if err != nil {
-		logger.CallbackLog.Errorf("get Request Body error: %+v", err)
+		logger.CallbackLog.Errorw("Get Request Body failed", "error", err)
 		problemDetail := utils.ProblemDetailsSystemFailure(err.Error())
 		c.JSON(http.StatusInternalServerError, problemDetail)
 		return
@@ -36,7 +37,7 @@ func HTTPNfSubscriptionStatusNotify(c *gin.Context) {
 	if err != nil {
 		problemDetail := "[Request Body] " + err.Error()
 		rsp := utils.ProblemDetailsMalformedRequestSyntax(problemDetail)
-		logger.CallbackLog.Errorln(problemDetail)
+		logger.CallbackLog.Errorw("NF subscription status notify failed", "problem_detail", tossilog.Text(problemDetail))
 		c.JSON(http.StatusBadRequest, rsp)
 		return
 	}
@@ -47,7 +48,7 @@ func HTTPNfSubscriptionStatusNotify(c *gin.Context) {
 
 	responseBody, err := openapi.SetBody(rsp.Body, "application/json")
 	if err != nil {
-		logger.CallbackLog.Errorln(err)
+		logger.CallbackLog.Errorw("NF subscription status notify failed", "error", err)
 		problemDetails := utils.ProblemDetailsSystemFailure(err.Error())
 		c.JSON(http.StatusInternalServerError, problemDetails)
 	} else if rsp.Body != nil {
@@ -59,17 +60,17 @@ func HTTPNfSubscriptionStatusNotify(c *gin.Context) {
 		pcfSelf := pcfContext.PCF_Self()
 		value, found := pcfSelf.NfStatusSubscriptions.Load(nfID)
 		if !found {
-			logger.ConsumerLog.Warnf("no subscriptionId found for NF instance %s", nfID)
+			logger.ConsumerLog.Warnw("No NRF subscription found for this NF instance", "nf_instance", nfID)
 			return
 		}
 		subID := value.(string)
 		problem, err := consumer.SendRemoveSubscription(subID)
 		if err != nil {
-			logger.ConsumerLog.Errorf("failed to remove NRF subscription %s: %+v", subID, err)
+			logger.ConsumerLog.Errorw("Failed to remove NRF subscription", "subscription", subID, "error", err)
 			return
 		}
 		if problem != nil {
-			logger.ConsumerLog.Warnf("NRF responded with problem while removing %s: %+v", subID, problem)
+			logger.ConsumerLog.Warnw("NRF reported a problem while removing a subscription", "subscription", subID, "status", problem.GetStatus(), "cause", problem.GetCause(), "detail", problem.GetDetail())
 			return
 		}
 		pcfSelf.NfStatusSubscriptions.Delete(nfID)

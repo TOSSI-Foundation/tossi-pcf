@@ -14,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/Shiva-Marshall/Tossi-libs/util/idgenerator"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/idgenerator"
 	"github.com/omec-project/pcf/factory"
 	"github.com/omec-project/pcf/logger"
 )
@@ -158,7 +158,7 @@ func (c *PCFContext) NewPCFUe(Supi string) (*UeContext, error) {
 func (c *PCFContext) AllocBdtPolicyID() (bdtPolicyID string, err error) {
 	var allocID int64
 	if allocID, err = c.BdtPolicyIDGenerator.Allocate(); err != nil {
-		logger.CtxLog.Warnf("allocate pathID error: %+v", err)
+		logger.CtxLog.Warnw("Could not allocate a path ID", "error", err)
 		return "", err
 	}
 
@@ -199,18 +199,18 @@ func (c *PCFContext) PCFUeFindByAppSessionId(appSessionId string) *UeContext {
 }
 
 // PcfUeFindByIPv4 Find PcfUe which Ipv4 belongs to
+// (nil when no UE holds it: the UE looked at last is not a match; 2026-11-12)
 func (c *PCFContext) PcfUeFindByIPv4(v4 string) *UeContext {
-	var ue *UeContext
+	var found *UeContext
 	c.UePool.Range(func(key, value interface{}) bool {
-		ue = value.(*UeContext)
+		ue := value.(*UeContext)
 		if ue.SMPolicyFindByIpv4(v4) != nil {
+			found = ue
 			return false
-		} else {
-			return true
 		}
+		return true
 	})
-
-	return ue
+	return found
 }
 
 // PcfUeFindByIPv6 Find PcfUe which Ipv6 belongs to
@@ -275,7 +275,11 @@ func (c *PCFContext) SessionBinding(req *models.AppSessionContextReqData) (*UeSm
 
 	if selectedUE != nil {
 		policy, err = ueSMPolicyFindByAppSessionContext(selectedUE, req)
-	} else {
+	}
+	// An IMS app-session for the terminating leg names the UE by address only,
+	// and a GPSI may select a UE whose sessions do not hold that address. Either
+	// way the session is found by scanning every UE for the address.
+	if policy == nil {
 		// Stop at the UE that owns the address. Iterating on would overwrite
 		// a match with the next UE's "not found".
 		c.UePool.Range(func(key, value interface{}) bool {

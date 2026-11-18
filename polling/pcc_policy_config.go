@@ -7,15 +7,16 @@ package polling
 
 import (
 	"fmt"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"math"
 	"strconv"
 	"strings"
 	"sync"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/nfConfigApi"
-	"github.com/Shiva-Marshall/Tossi-libs/util/idgenerator"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/nfConfigApi"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/idgenerator"
 	"github.com/omec-project/pcf/logger"
 )
 
@@ -58,7 +59,7 @@ func updatePccPolicy(policyControlConfig []nfConfigApi.PolicyControl) {
 	configLock.Lock()
 	defer configLock.Unlock()
 	if len(policyControlConfig) == 0 {
-		logger.PollConfigLog.Warnln("received empty Policy Control config. Clearing PCC Policy data")
+		logger.PollConfigLog.Warnw("Empty policy configuration received: PCC policy data cleared")
 		pccPolicies = make(map[SnssaiKey]*PccPolicy, 0)
 		return
 	}
@@ -67,12 +68,12 @@ func updatePccPolicy(policyControlConfig []nfConfigApi.PolicyControl) {
 	for _, pc := range policyControlConfig {
 		createPccPolicies(idGenerator, pc)
 	}
-	logger.PollConfigLog.Debugf("new PCC Policies: %+v", pccPolicies)
+	logger.PollConfigLog.Debugw("New PCC Policies", "pcc_policies", tossilog.Lazy(pccPolicies))
 }
 
 var createPccPolicies = func(idGenerator *idgenerator.IDGenerator, policyControlConfig nfConfigApi.PolicyControl) {
 	if len(policyControlConfig.PccRules) == 0 {
-		logger.PollConfigLog.Warnln("no PCC rules provided in PolicyControl config")
+		logger.PollConfigLog.Warnw("No PCC rules in the policy configuration")
 		return
 	}
 	snssai := models.Snssai{
@@ -94,7 +95,7 @@ func makePccPolicy(idGenerator *idgenerator.IDGenerator, pccRules []nfConfigApi.
 	for _, pccrule := range pccRules {
 		id, err := idGenerator.Allocate()
 		if err != nil {
-			logger.PollConfigLog.Errorf("idGenerator allocation failed: %v", err)
+			logger.PollConfigLog.Errorw("IdGenerator allocation failed", "error", err)
 			continue
 		}
 
@@ -138,6 +139,10 @@ func makeQosDesc(id int64, pccQos nfConfigApi.PccQos) models.QosData {
 		QosId: strconv.FormatInt(id, 10),
 		Arp: &models.Arp{
 			PriorityLevel: *openapi.NewNullableInt32(openapi.PtrInt32(pccQos.Arp.GetPriorityLevel())),
+			// Defaults for a configuration that leaves them out: the fields are not
+			// omitempty, and an empty value is rejected by the SMF's decoder.
+			PreemptCap:  models.PREEMPTIONCAPABILITY_NOT_PREEMPT,
+			PreemptVuln: models.PREEMPTIONVULNERABILITY_PREEMPTABLE,
 		},
 	}
 	if pccQos.FiveQi != 0 {
@@ -171,7 +176,7 @@ func makeFlowInfosAndTrafficContDesc(idGenerator *idgenerator.IDGenerator, pccFl
 	for _, pccFlow := range pccFlows {
 		id, err := idGenerator.Allocate()
 		if err != nil {
-			logger.PollConfigLog.Errorf("idGenerator allocation failed: %v", err)
+			logger.PollConfigLog.Errorw("IdGenerator allocation failed", "error", err)
 			continue
 		}
 

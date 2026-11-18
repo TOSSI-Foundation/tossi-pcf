@@ -16,9 +16,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/nfConfigApi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/nfConfigApi"
 	"github.com/omec-project/pcf/factory"
 	"github.com/omec-project/pcf/polling"
 	"github.com/omec-project/pcf/util"
@@ -302,6 +302,8 @@ func TestBuildSmPolicyDecision_FallbackToDefault(t *testing.T) {
 				Var5qi: openapi.PtrInt32(5),
 				Arp: &models.Arp{
 					PriorityLevel: *openapi.NewNullableInt32(openapi.PtrInt32(1)),
+					PreemptCap:    models.PREEMPTIONCAPABILITY_NOT_PREEMPT,
+					PreemptVuln:   models.PREEMPTIONVULNERABILITY_PREEMPTABLE,
 				},
 				AverWindow: *openapi.NewNullableInt32(openapi.PtrInt32(2000)),
 			},
@@ -318,6 +320,8 @@ func TestBuildSmPolicyDecision_FallbackToDefault(t *testing.T) {
 				Var5qi: openapi.PtrInt32(5),
 				Arp: &models.Arp{
 					PriorityLevel: *openapi.NewNullableInt32(openapi.PtrInt32(1)),
+					PreemptCap:    models.PREEMPTIONCAPABILITY_NOT_PREEMPT,
+					PreemptVuln:   models.PREEMPTIONVULNERABILITY_PREEMPTABLE,
 				},
 				AverWindow: *openapi.NewNullableInt32(openapi.PtrInt32(2000)),
 			},
@@ -334,6 +338,8 @@ func TestBuildSmPolicyDecision_FallbackToDefault(t *testing.T) {
 				Var5qi: openapi.PtrInt32(5),
 				Arp: &models.Arp{
 					PriorityLevel: *openapi.NewNullableInt32(openapi.PtrInt32(1)),
+					PreemptCap:    models.PREEMPTIONCAPABILITY_NOT_PREEMPT,
+					PreemptVuln:   models.PREEMPTIONVULNERABILITY_PREEMPTABLE,
 				},
 				AverWindow: *openapi.NewNullableInt32(openapi.PtrInt32(2000)),
 			},

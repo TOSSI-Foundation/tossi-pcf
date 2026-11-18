@@ -21,6 +21,8 @@ import (
 	"fmt"
 	"os"
 
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
+	pcfContext "github.com/omec-project/pcf/context"
 	"github.com/omec-project/pcf/logger"
 	"github.com/omec-project/pcf/service"
 	"github.com/urfave/cli/v3"
@@ -31,23 +33,24 @@ var PCF = &service.PCF{}
 func main() {
 	app := &cli.Command{}
 	app.Name = "pcf"
-	logger.AppLog.Infoln(app.Name)
+	tossilog.LogStart(logger.AppLog, "PCF")
 	app.Usage = "Policy Control Function"
 	app.UsageText = "pcf -cfg <pcf_config_file.conf>"
 	app.Action = action
 	app.Flags = PCF.GetCliCmd()
 
 	if err := app.Run(context.Background(), os.Args); err != nil {
-		logger.AppLog.Fatalf("PCF run error: %v", err)
+		logger.AppLog.Fatalw("PCF run failed", "error", err)
 	}
 }
 
 func action(ctx context.Context, c *cli.Command) error {
 	if err := PCF.Initialize(c); err != nil {
-		logger.CfgLog.Errorf("%+v", err)
+		logger.CfgLog.Errorw("Action failed", "error", err)
 		return fmt.Errorf("failed to initialize")
 	}
 
+	tossilog.StartStatus(logger.AppLog, "PCF", pcfContext.PCF_Self().StatusNumbers)
 	PCF.Start()
 
 	return nil

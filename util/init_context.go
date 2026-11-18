@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/google/uuid"
 	pcfContext "github.com/omec-project/pcf/context"
 	"github.com/omec-project/pcf/factory"
@@ -20,7 +20,7 @@ import (
 // InitPcfContext Init PCF Context from config file
 func InitPcfContext(context *pcfContext.PCFContext) {
 	config := factory.PcfConfig
-	logger.UtilLog.Infof("pcfconfig Info: Version[%s] Description[%s]", config.Info.Version, config.Info.Description)
+	logger.UtilLog.Infow("Configuration loaded", "version", config.Info.Version, "description", config.Info.Description)
 	configuration := config.Configuration
 	context.NfId = uuid.New().String()
 	if configuration.PcfName != "" {
@@ -58,11 +58,11 @@ func InitPcfContext(context *pcfContext.PCFContext) {
 
 		context.BindingIPv4 = os.Getenv(sbi.BindingIPv4)
 		if context.BindingIPv4 != "" {
-			logger.UtilLog.Infoln("parsing ServerIPv4 address from ENV variable")
+			logger.UtilLog.Infow("Reading the SBI server address from the environment")
 		} else {
 			context.BindingIPv4 = sbi.BindingIPv4
 			if context.BindingIPv4 == "" {
-				logger.UtilLog.Warnln("error parsing ServerIPv4 address as string. Using the 0.0.0.0 address as default")
+				logger.UtilLog.Warnw("Server IPv4 address unreadable: using 0.0.0.0")
 				context.BindingIPv4 = "0.0.0.0"
 			}
 		}
@@ -83,7 +83,7 @@ func InitPcfContext(context *pcfContext.PCFContext) {
 		context.PcfServiceUris[service.ServiceName] = service.GetApiPrefix() + "/" + string(service.ServiceName) + "/" + service.Versions[0].ApiVersionInUri
 		pcfSuppFeats, err := pcfContext.NewSupportedFeature(service.GetSupportedFeatures())
 		if err != nil {
-			logger.UtilLog.Errorf("NewSupportedFeature error: %+v", err)
+			logger.UtilLog.Errorw("NewSupportedFeature failed", "error", err)
 			pcfSuppFeats = pcfContext.NewEmptySupportedFeature()
 		}
 		context.PcfSuppFeats[service.ServiceName] = *pcfSuppFeats
