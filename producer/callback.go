@@ -6,13 +6,14 @@
 package producer
 
 import (
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"net/http"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	nrfCache "github.com/Shiva-Marshall/Tossi-libs/openapi/nrfcache"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/utils"
-	"github.com/Shiva-Marshall/Tossi-libs/util/httpwrapper"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	nrfCache "github.com/TOSSI-Foundation/Tossi-libs/openapi/nrfcache"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/utils"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/httpwrapper"
 	"github.com/omec-project/pcf/consumer"
 	pcfContext "github.com/omec-project/pcf/context"
 	"github.com/omec-project/pcf/logger"
@@ -24,7 +25,7 @@ var (
 )
 
 func HandleAmfStatusChangeNotify(request *httpwrapper.Request) *httpwrapper.Response {
-	logger.CallbackLog.Warnln("[PCF] Handle Amf Status Change Notify is not implemented")
+	logger.CallbackLog.Warnw("Not supported yet: AMF status change notify")
 
 	notification := request.Body.(models.AmfStatusChangeNotification)
 
@@ -35,11 +36,11 @@ func HandleAmfStatusChangeNotify(request *httpwrapper.Request) *httpwrapper.Resp
 
 // AmfStatusChangeNotifyProcedure TODO: handle AMF Status Change Notify
 func AmfStatusChangeNotifyProcedure(notification models.AmfStatusChangeNotification) {
-	logger.CallbackLog.Debugf("receive AMF status change notification[%+v]", notification)
+	logger.CallbackLog.Debugw("Receive AMF status change notification", "notification", tossilog.Lazy(notification))
 }
 
 func HandleSmPolicyNotify(request *httpwrapper.Request) *httpwrapper.Response {
-	logger.CallbackLog.Warnln("[PCF] Handle Sm Policy Notify is not implemented")
+	logger.CallbackLog.Warnw("Not supported yet: SM policy notify")
 
 	notification := request.Body.(models.PolicyDataChangeNotification)
 	supi := request.Params["ReqURI"]
@@ -56,7 +57,7 @@ func SmPolicyNotifyProcedure(supi string, notification models.PolicyDataChangeNo
 // HandleNfSubscriptionStatusNotify gets the notification data from NRF
 // and perform some actions according to the notification types.
 func HandleNfSubscriptionStatusNotify(request *httpwrapper.Request) *httpwrapper.Response {
-	logger.ProducerLog.Debugln("handle NF Status Notify")
+	logger.ProducerLog.Debugw("Handle NF Status Notify")
 
 	notificationData := request.Body.(models.NotificationData)
 
@@ -72,7 +73,7 @@ func HandleNfSubscriptionStatusNotify(request *httpwrapper.Request) *httpwrapper
 // According to event type retrieved in the notification data, it performs some actions.
 // For example, if event type is deregistered, it deletes cached NF profile and performs an NF discovery.
 func NfSubscriptionStatusNotifyProcedure(notificationData models.NotificationData) *models.ProblemDetails {
-	logger.ProducerLog.Debugf("NfSubscriptionStatusNotify: %+v", notificationData)
+	logger.ProducerLog.Debugw("NfSubscriptionStatusNotify", "nf_subscription_status_notify", tossilog.Lazy(notificationData))
 
 	if notificationData.Event == "" || notificationData.NfInstanceUri == "" {
 		problemDetails := utils.ProblemDetailsMandatoryIeMissing("Missing IE [Event]/[NfInstanceUri] in NotificationData")
@@ -80,27 +81,27 @@ func NfSubscriptionStatusNotifyProcedure(notificationData models.NotificationDat
 	}
 	nfInstanceId := notificationData.NfInstanceUri[strings.LastIndex(notificationData.NfInstanceUri, "/")+1:]
 
-	logger.ProducerLog.Infof("Received Subscription Status Notification from NRF: %v", notificationData.Event)
+	logger.ProducerLog.Infow("NF status notification from the NRF", "event", notificationData.Event)
 	// If nrf caching is enabled, go ahead and delete the entry from the cache.
 	// This will force the PCF to do nf discovery and get the updated nf profile from the NRF.
 	if notificationData.Event == models.NOTIFICATIONEVENTTYPE_NF_DEREGISTERED {
 		if pcfContext.PCF_Self().EnableNrfCaching {
 			ok := NRFCacheRemoveNfProfileFromNrfCache(nfInstanceId)
-			logger.ProducerLog.Debugf("nfinstance %v deleted from cache: %v", nfInstanceId, ok)
+			logger.ProducerLog.Debugw("Nfinstance deleted from cache", "nf_instance", tossilog.Lazy(nfInstanceId), "ok", tossilog.Lazy(ok))
 		}
 		if subscriptionId, ok := pcfContext.PCF_Self().NfStatusSubscriptions.Load(nfInstanceId); ok {
-			logger.ConsumerLog.Debugf("SubscriptionId of nfInstance %v is %v", nfInstanceId, subscriptionId.(string))
+			logger.ConsumerLog.Debugw("SubscriptionId is", "nf_instance", tossilog.Lazy(nfInstanceId), "string", tossilog.Lazy(subscriptionId.(string)))
 			problemDetails, err := SendRemoveSubscription(subscriptionId.(string))
 			if problemDetails != nil {
-				logger.ConsumerLog.Errorf("remove NF Subscription Failed Problem[%+v]", problemDetails)
+				logger.ConsumerLog.Errorw("Remove NF Subscription Failed Problem", "problem_details", tossilog.Text(problemDetails))
 			} else if err != nil {
-				logger.ConsumerLog.Errorf("remove NF Subscription Error[%+v]", err)
+				logger.ConsumerLog.Errorw("Remove NF Subscription failed", "error", err)
 			} else {
-				logger.ConsumerLog.Infoln("remove NF Subscription successful")
+				logger.ConsumerLog.Infow("NF status subscription removed at the NRF")
 				pcfContext.PCF_Self().NfStatusSubscriptions.Delete(nfInstanceId)
 			}
 		} else {
-			logger.ProducerLog.Infof("nfinstance %v not found in map", nfInstanceId)
+			logger.ProducerLog.Infow("NF instance not known here", "nf_instance", nfInstanceId)
 		}
 	}
 

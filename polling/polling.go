@@ -9,14 +9,15 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"io"
 	"net/http"
 	"reflect"
 	"strings"
 	"time"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/nfConfigApi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/nfConfigApi"
 	"github.com/omec-project/pcf/consumer"
 	"github.com/omec-project/pcf/logger"
 )
@@ -46,17 +47,17 @@ func StartPollingService(ctx context.Context, webuiUri string, nfProfileConfigCh
 	}
 	interval := initialPollingInterval
 	pollingEndpoint := webuiUri + pollingPath
-	logger.PollConfigLog.Infof("started polling service on %s every %v", pollingEndpoint, initialPollingInterval)
+	logger.PollConfigLog.Infow("Polling the NMS for configuration", "url", pollingEndpoint, "every", initialPollingInterval)
 	for {
 		select {
 		case <-ctx.Done():
-			logger.PollConfigLog.Infoln("polling service shutting down")
+			logger.PollConfigLog.Infow("NMS polling stopping")
 			return
 		case <-pollingIntervalAfter(interval):
 			newConfig, err := fetchPolicyControlConfig(&poller, pollingEndpoint)
 			if err != nil {
 				interval = minDuration(interval*time.Duration(pollingBackoffFactor), pollingMaxBackoff)
-				logger.PollConfigLog.Errorf("polling error. Retrying in %v: %+v", interval, err)
+				logger.PollConfigLog.Errorw("Polling the NMS failed, retrying", "retry_in", interval, "error", err)
 				continue
 			}
 			interval = initialPollingInterval
@@ -114,12 +115,12 @@ func (p *nfConfigPoller) fetchPolicyControlConfig(pollingEndpoint string) ([]nfC
 
 func (p *nfConfigPoller) handlePolledPolicyControl(newPolicyControlConfig []nfConfigApi.PolicyControl) {
 	if reflect.DeepEqual(p.currentPolicyControl, newPolicyControlConfig) {
-		logger.PollConfigLog.Debugf("policy control config did not change %+v", p.currentPolicyControl)
+		logger.PollConfigLog.Debugw("Policy control config did not change", "current_policy_control", tossilog.Lazy(p.currentPolicyControl))
 		return
 	}
 	newNfProfileDynamicConfig := extractNfProfileDynamicConfig(newPolicyControlConfig)
 	if !reflect.DeepEqual(p.currentNfProfileConfig, newNfProfileDynamicConfig) {
-		logger.PollConfigLog.Debugf("NF profile config changed %+v. Updating NF registration", newNfProfileDynamicConfig)
+		logger.PollConfigLog.Debugw("NF profile config changed. Updating NF registration", "new_nf_profile_dynamic_config", tossilog.Lazy(newNfProfileDynamicConfig))
 		p.currentNfProfileConfig = newNfProfileDynamicConfig
 		p.nfProfileConfigChan <- p.currentNfProfileConfig
 	}
@@ -131,7 +132,7 @@ func (p *nfConfigPoller) handlePolledPolicyControl(newPolicyControlConfig []nfCo
 		notifyPolicyControlChanged()
 	}
 	p.currentPolicyControl = newPolicyControlConfig
-	logger.PollConfigLog.Infof("policy control config changed. New Policy control config: %+v", p.currentPolicyControl)
+	logger.PollConfigLog.Infow("Policy control configuration changed by the NMS", "config", fmt.Sprintf("%+v", p.currentPolicyControl))
 }
 
 func extractNfProfileDynamicConfig(policyConfig []nfConfigApi.PolicyControl) consumer.NfProfileDynamicConfig {

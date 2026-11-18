@@ -8,8 +8,8 @@ package util
 import (
 	"fmt"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/omec-project/pcf/logger"
 )
 
@@ -64,12 +64,39 @@ func CreatePccRule(id, precedence int32, flowInfo []models.FlowInformation, appI
 	return rule
 }
 
+// Standardized 5QIs of mission critical services (TS 23.501 table 5.7.4-1).
+const (
+	FiveQIMcpttVoice      int32 = 65 // mission critical user plane push to talk voice (GBR)
+	FiveQIMcSignalling    int32 = 69 // mission critical delay sensitive signalling (non-GBR)
+	FiveQIMcVideo         int32 = 67 // mission critical video user plane (GBR)
+	ArpPriorityMission    int32 = 1  // the highest ARP priority level: mission critical flows
+	ArpPriorityAppSession int32 = 8  // the ARP priority level of other application session flows
+)
+
+// IsGBR5QI reports whether a standardized 5QI is a GBR or delay-critical GBR one (TS 23.501 table 5.7.4-1): its
+// QoS data needs bit rates (the SMF's table is the same).
+func IsGBR5QI(fiveQI int32) bool {
+	switch {
+	case fiveQI >= 1 && fiveQI <= 4, fiveQI >= 65 && fiveQI <= 67, fiveQI >= 71 && fiveQI <= 76,
+		fiveQI >= 82 && fiveQI <= 86:
+		return true
+	}
+	return false
+}
+
+// IsMissionCritical5QI reports whether a 5QI is one of the mission critical ones (65-70).
+func IsMissionCritical5QI(fiveQI int32) bool { return fiveQI >= 65 && fiveQI <= 70 }
+
 func CreateQosData(id, var5qi, arp int32) models.QosData {
 	return models.QosData{
 		QosId:  GetQosId(id),
 		Var5qi: openapi.PtrInt32(var5qi),
 		Arp: &models.Arp{
 			PriorityLevel: *openapi.NewNullableInt32(openapi.PtrInt32(arp)),
+			// Not omitempty: left empty they marshal as "" and the SMF answers the
+			// policy update notification with 400.
+			PreemptCap:  models.PREEMPTIONCAPABILITY_NOT_PREEMPT,
+			PreemptVuln: models.PREEMPTIONVULNERABILITY_PREEMPTABLE,
 		},
 	}
 }
@@ -103,7 +130,7 @@ func ConvertPacketInfoToFlowInformation(infos []models.PacketFilterInfo) (flowIn
 	for _, info := range infos {
 		flowDirection, err := models.NewFlowDirectionRmFromValue(string(info.GetFlowDirection()))
 		if err != nil {
-			logger.UtilLog.Warnf("unsupported flow direction %q, defaulting to UNSPECIFIED", info.GetFlowDirection())
+			logger.UtilLog.Warnw("Unsupported flow direction: using UNSPECIFIED", "direction", info.GetFlowDirection())
 			flowDirection = models.FLOWDIRECTIONRM_UNSPECIFIED.Ptr()
 		}
 

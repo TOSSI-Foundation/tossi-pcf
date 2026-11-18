@@ -9,9 +9,9 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/utils"
-	"github.com/Shiva-Marshall/Tossi-libs/util/httpwrapper"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/utils"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/httpwrapper"
 	"github.com/omec-project/pcf/context"
 	"github.com/omec-project/pcf/logger"
 )
@@ -30,7 +30,7 @@ type UEAmPolicy struct {
 type UEAmPolicys []UEAmPolicy
 
 func HandleOAMGetAmPolicyRequest(request *httpwrapper.Request) *httpwrapper.Response {
-	logger.OamLog.Infoln("handle OAMGetAmPolicy")
+	logger.OamLog.Infow("OAM request for an AM policy received")
 	supi := request.Params["supi"]
 	response, problemDetails := OAMGetAmPolicyProcedure(supi)
 	if response != nil {
@@ -44,7 +44,7 @@ func HandleOAMGetAmPolicyRequest(request *httpwrapper.Request) *httpwrapper.Resp
 }
 
 func OAMGetAmPolicyProcedure(supi string) (response *UEAmPolicys, problemDetails *models.ProblemDetails) {
-	logger.OamLog.Infoln("handle OAM Get Am Policy")
+	logger.OamLog.Infow("OAM request for an AM policy received")
 	response = &UEAmPolicys{}
 	pcfSelf := context.PCF_Self()
 

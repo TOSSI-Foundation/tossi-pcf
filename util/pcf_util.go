@@ -17,8 +17,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/Nudr_DR"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Nudr_DR"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/omec-project/pcf/context"
 )
 

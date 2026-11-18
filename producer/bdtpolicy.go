@@ -8,13 +8,14 @@ package producer
 import (
 	"context"
 	"fmt"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"net/http"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/Nnrf_NFDiscovery"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/utils"
-	"github.com/Shiva-Marshall/Tossi-libs/util/httpwrapper"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnrf_NFDiscovery"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/utils"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/httpwrapper"
 	"github.com/google/uuid"
 	"github.com/omec-project/pcf/consumer"
 	pcfContext "github.com/omec-project/pcf/context"
@@ -23,7 +24,7 @@ import (
 )
 
 func HandleGetBDTPolicyContextRequest(request *httpwrapper.Request) *httpwrapper.Response {
-	logger.Bdtpolicylog.Infoln("handle GetBDTPolicyContext")
+	logger.Bdtpolicylog.Infow("BDT policy context read request received")
 	bdtPolicyID := request.Params["bdtPolicyId"]
 	response, problemDetails := getBDTPolicyContextProcedure(bdtPolicyID)
 	if response != nil {
@@ -39,7 +40,7 @@ func HandleGetBDTPolicyContextRequest(request *httpwrapper.Request) *httpwrapper
 func getBDTPolicyContextProcedure(bdtPolicyID string) (
 	response *models.BdtPolicy, problemDetails *models.ProblemDetails,
 ) {
-	logger.Bdtpolicylog.Debugln("handle BDT Policy GET")
+	logger.Bdtpolicylog.Debugw("Handle BDT Policy GET")
 	// check bdtPolicyID from pcfUeContext
 	if value, ok := pcfContext.PCF_Self().BdtPolicyPool.Load(bdtPolicyID); ok {
 		bdtPolicy := value.(*models.BdtPolicy)
@@ -47,14 +48,14 @@ func getBDTPolicyContextProcedure(bdtPolicyID string) (
 	} else {
 		// not found
 		problemDetail := utils.ProblemDetailsContextNotFound("Cannot find bdtPolicyID related resource")
-		logger.Bdtpolicylog.Warnln(problemDetail.GetDetail())
+		logger.Bdtpolicylog.Warnw("Get BDT policy context procedure failed", "detail", tossilog.Text(problemDetail.GetDetail()))
 		return nil, problemDetail
 	}
 }
 
 // HandleUpdateBDTPolicyContextProcedure Update an Individual BDT policy (choose policy data)
 func HandleUpdateBDTPolicyContextProcedure(request *httpwrapper.Request) *httpwrapper.Response {
-	logger.Bdtpolicylog.Infoln("handle UpdateBDTPolicyContext")
+	logger.Bdtpolicylog.Infow("BDT policy context update request received")
 	requestDataType := request.Body.(models.BdtPolicyDataPatch)
 	bdtPolicyID := request.Params["bdtPolicyId"]
 	response, problemDetails := updateBDTPolicyContextProcedure(requestDataType, bdtPolicyID)
@@ -71,7 +72,7 @@ func HandleUpdateBDTPolicyContextProcedure(request *httpwrapper.Request) *httpwr
 func updateBDTPolicyContextProcedure(request models.BdtPolicyDataPatch, bdtPolicyID string) (
 	response *models.BdtPolicy, problemDetails *models.ProblemDetails,
 ) {
-	logger.Bdtpolicylog.Infoln("handle BDTPolicyUpdate")
+	logger.Bdtpolicylog.Infow("BDT policy update request received")
 	// check bdtPolicyID from pcfUeContext
 	pcfSelf := pcfContext.PCF_Self()
 
@@ -81,7 +82,7 @@ func updateBDTPolicyContextProcedure(request models.BdtPolicyDataPatch, bdtPolic
 	} else {
 		// not found
 		problemDetail := utils.ProblemDetailsContextNotFound("Cannot find bdtPolicyID related resource")
-		logger.Bdtpolicylog.Warnln(problemDetail.GetDetail())
+		logger.Bdtpolicylog.Warnw("Update BDT policy context procedure failed", "detail", tossilog.Text(problemDetail.GetDetail()))
 		return nil, problemDetail
 	}
 
@@ -103,30 +104,29 @@ func updateBDTPolicyContextProcedure(request models.BdtPolicyDataPatch, bdtPolic
 			apiCreateIndividualBdtDataRequest = apiCreateIndividualBdtDataRequest.BdtData(bdtData)
 			_, rsp, err := client.IndividualBdtDataDocumentAPI.CreateIndividualBdtDataExecute(apiCreateIndividualBdtDataRequest)
 			if err != nil {
-				logger.Bdtpolicylog.Warnf("put BdtData error[%s]", err.Error())
+				logger.Bdtpolicylog.Warnw("Storing BDT data failed", "error", err.Error())
 			}
 			if rsp != nil && rsp.Body != nil {
 				defer func() {
 					if rspCloseErr := rsp.Body.Close(); rspCloseErr != nil {
-						logger.Bdtpolicylog.Errorf("PolicyDataBdtDataBdtReferenceIdPut response body cannot close: %+v", rspCloseErr)
+						logger.Bdtpolicylog.Errorw("PolicyDataBdtDataBdtReferenceIdPut response body cannot close", "error", rspCloseErr)
 					}
 				}()
 			}
-			logger.Bdtpolicylog.Debugf("bdtPolicyID[%s] has Updated with SelTransPolicyId[%d]",
-				bdtPolicyID, request.SelTransPolicyId)
+			logger.Bdtpolicylog.Debugw("BdtPolicyID has Updated", "bdt_policy_id", bdtPolicyID, "sel_trans_policy_id", request.SelTransPolicyId)
 			return bdtPolicy, nil
 		}
 	}
 	problemDetail := utils.ProblemDetailsContextNotFound(
 		fmt.Sprintf("Cannot find TransPolicyId[%d] in TransfPolicies with bdtPolicyID[%s]",
 			request.SelTransPolicyId, bdtPolicyID))
-	logger.Bdtpolicylog.Warnln(problemDetail.GetDetail())
+	logger.Bdtpolicylog.Warnw("Update BDT policy context procedure failed", "detail", tossilog.Text(problemDetail.GetDetail()))
 	return nil, problemDetail
 }
 
 // HandleCreateBDTPolicyContextRequest Create a new Individual BDT policy
 func HandleCreateBDTPolicyContextRequest(request *httpwrapper.Request) *httpwrapper.Response {
-	logger.Bdtpolicylog.Infoln("handle CreateBDTPolicyContext")
+	logger.Bdtpolicylog.Infow("BDT policy context create request received")
 	requestMsg := request.Body.(models.BdtReqData)
 	header, response, problemDetails := createBDTPolicyContextProcedure(&requestMsg)
 	if response != nil {
@@ -143,14 +143,14 @@ func createBDTPolicyContextProcedure(request *models.BdtReqData) (
 	header http.Header, response *models.BdtPolicy, problemDetails *models.ProblemDetails,
 ) {
 	response = &models.BdtPolicy{}
-	logger.Bdtpolicylog.Debugln("handle BDT Policy Create")
+	logger.Bdtpolicylog.Debugw("Handle BDT Policy Create")
 
 	pcfSelf := pcfContext.PCF_Self()
 	udrUri := getDefaultUdrUri(pcfSelf)
 	if udrUri == "" {
 		// Can't find any UDR support this Ue
 		problemDetails = utils.ProblemDetailsWithCause("UDR not found", http.StatusServiceUnavailable, "Cannot find any UDR that supports this PCF", utils.CauseUdrNotFound)
-		logger.Bdtpolicylog.Warnln(problemDetails.GetDetail())
+		logger.Bdtpolicylog.Warnw("Create BDT policy context procedure failed", "detail", tossilog.Text(problemDetails.GetDetail()))
 		return nil, nil, problemDetails
 	}
 	pcfSelf.SetDefaultUdrURI(udrUri)
@@ -169,18 +169,18 @@ func createBDTPolicyContextProcedure(request *models.BdtReqData) (
 			detail = fmt.Sprintf("Query to UDR failed: unexpected status %s", httpResponse.Status)
 		}
 		problemDetails = utils.ProblemDetailsWithCause("UDR query failed", http.StatusServiceUnavailable, detail, utils.CauseUdrQueryFailed)
-		logger.Bdtpolicylog.Warnln("query to UDR failed")
+		logger.Bdtpolicylog.Warnw("Query to the UDR failed")
 		return nil, nil, problemDetails
 	}
 	defer func() {
 		if rspCloseErr := httpResponse.Body.Close(); rspCloseErr != nil {
-			logger.Bdtpolicylog.Errorf("PolicyDataBdtDataGet response body cannot close: %+v", rspCloseErr)
+			logger.Bdtpolicylog.Errorw("PolicyDataBdtDataGet response body cannot close", "error", rspCloseErr)
 		}
 	}()
 	// TODO: decide BDT Policy from other bdt policy data
 	var reqCopy models.BdtReqData
 	if err = util.DeepCopyViaJSON(*request, &reqCopy); err != nil {
-		logger.Bdtpolicylog.Errorf("failed to copy BDT request data: %v", err)
+		logger.Bdtpolicylog.Errorw("Failed to copy BDT request data", "error", err)
 		return nil, nil, utils.ProblemDetailsSystemFailure("failed to copy BDT request data")
 	}
 	response.BdtReqData = &reqCopy
@@ -217,7 +217,7 @@ func createBDTPolicyContextProcedure(request *models.BdtReqData) (
 	bdtPolicyID, err := pcfSelf.AllocBdtPolicyID()
 	if err != nil {
 		problemDetails = utils.ProblemDetailsWithCause("Allocation failed", http.StatusServiceUnavailable, "Allocate bdtPolicyID failed", utils.CauseAllocBdtPolicyIdFailed)
-		logger.Bdtpolicylog.Warnln("allocate bdtPolicyID failed")
+		logger.Bdtpolicylog.Warnw("Could not allocate a BDT policy ID")
 		return nil, nil, problemDetails
 	}
 
@@ -229,14 +229,14 @@ func createBDTPolicyContextProcedure(request *models.BdtReqData) (
 	apiCreateIndividualBdtDataRequest = apiCreateIndividualBdtDataRequest.BdtData(*bdtData)
 	_, rsp, rspErr := client.IndividualBdtDataDocumentAPI.CreateIndividualBdtDataExecute(apiCreateIndividualBdtDataRequest)
 	if rspErr != nil {
-		logger.Bdtpolicylog.Warnf("UDR put BdtData error[%s]", rspErr.Error())
+		logger.Bdtpolicylog.Warnw("Storing BDT data in the UDR failed", "error", rspErr.Error())
 	} else {
 		updateRsp = rsp
 	}
 	defer func() {
 		if updateRsp != nil && updateRsp.Body != nil {
 			if rspCloseErr := updateRsp.Body.Close(); rspCloseErr != nil {
-				logger.Bdtpolicylog.Errorf("PolicyDataBdtDataBdtReferenceIdPut response body cannot close: %+v", rspCloseErr)
+				logger.Bdtpolicylog.Errorw("PolicyDataBdtDataBdtReferenceIdPut response body cannot close", "error", rspCloseErr)
 			}
 		}
 	}()
@@ -245,7 +245,7 @@ func createBDTPolicyContextProcedure(request *models.BdtReqData) (
 	header = http.Header{
 		locationHeaderKey: {locationHeader},
 	}
-	logger.Bdtpolicylog.Debugf("BDT Policy Id[%s] Create", bdtPolicyID)
+	logger.Bdtpolicylog.Debugw("BDT Policy Id Create", "bdt_policy_id", bdtPolicyID)
 	return header, response, problemDetails
 }
 

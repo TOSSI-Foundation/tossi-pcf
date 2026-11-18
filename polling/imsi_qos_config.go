@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"io"
 	"math"
 	"net/http"
@@ -16,10 +17,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Shiva-Marshall/Tossi-libs/openapi"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/models"
-	"github.com/Shiva-Marshall/Tossi-libs/openapi/nfConfigApi"
-	"github.com/Shiva-Marshall/Tossi-libs/util/idgenerator"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
+	"github.com/TOSSI-Foundation/Tossi-libs/openapi/nfConfigApi"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/idgenerator"
 	"github.com/omec-project/pcf/factory"
 	"github.com/omec-project/pcf/logger"
 )
@@ -46,13 +47,13 @@ var GetImsiSessionRules = func(dnn, imsi string) (map[string]*models.SessionRule
 	for _, data := range imsiQos {
 		id, err := idGenerator.Allocate()
 		if err != nil {
-			logger.PollConfigLog.Errorf("ID generator allocation failed: %v", err)
+			logger.PollConfigLog.Errorw("ID generator allocation failed", "error", err)
 			continue
 		}
 		key := dnn + "-" + strconv.Itoa(int(id))
 		sessionPolicies[key] = makeSessionRule(key, data)
 	}
-	logger.PollConfigLog.Debugf("sessionPolicies for %s in DNN %s: %+v", imsi, dnn, sessionPolicies)
+	logger.PollConfigLog.Debugw("SessionPolicies", "imsi", imsi, "dnn", dnn, "session_policies", tossilog.Lazy(sessionPolicies))
 	return sessionPolicies, nil
 }
 

@@ -11,7 +11,7 @@
 package factory
 
 import (
-	"github.com/Shiva-Marshall/Tossi-libs/util/logger"
+	"github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 )
 
 const (
@@ -55,6 +55,12 @@ type Configuration struct {
 	// reconfigures every session on a slice at once is itself a fault — one the core cannot
 	// detect, because from the core's side the work completed. Zero or unset applies the default.
 	PolicyNotificationRate int `yaml:"policyNotificationRate,omitempty"`
+	// EnableNfLoadReport adds load and loadTimeStamp to every NRF heart-beat
+	// (TS 29.510 §5.2.2.3.2): the PCF's CPU use as a percentage of NfLoadCpus.
+	EnableNfLoadReport bool `yaml:"enableNfLoadReport,omitempty"`
+	// NfLoadCpus is the number of CPUs the reported load is a percentage of. Unset or not
+	// positive: the container's CPU limit, or every CPU when there is none.
+	NfLoadCpus float64 `yaml:"nfLoadCpus,omitempty"`
 }
 
 type Service struct {
