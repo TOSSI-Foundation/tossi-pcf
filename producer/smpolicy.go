@@ -243,7 +243,7 @@ func createSMPolicyProcedure(request models.SmPolicyContextData) (
 		locationHeaderKey: {locationHeader},
 	}
 	logger.SMpolicylog.Debugw("SMPolicy PduSessionId Create", "pdu_session_id", request.PduSessionId)
-	logger.SMpolicylog.Debugw("SM Policy Decision Sent", "smf", tossilog.Lazy(decision))
+	logger.SMpolicylog.Infow("SM Policy Decision Sent", "smf", tossilog.Lazy(decision))
 
 	return header, decision, nil
 }
@@ -503,7 +503,7 @@ func updateSmPolicyContextProcedure(request models.SmPolicyUpdateContextData, sm
 			}
 			afEventsNotification.EvNotifs = append(afEventsNotification.EvNotifs, afNotif)
 
-			logger.SMpolicylog.Debugw("SM Policy Update Successfully", "trigger", trigger)
+			logger.SMpolicylog.Infow("SM Policy Update Successfully", "trigger", trigger)
 		case models.POLICYCONTROLREQUESTTRIGGER_RES_MO_RE:
 			// UE intiate resource modification to SMF (subsclause 4.2.4.17 in TS29512)
 			req := request.UeInitResReq
@@ -669,7 +669,7 @@ func updateSmPolicyContextProcedure(request models.SmPolicyUpdateContextData, sm
 				Event: models.AFEVENTPCF_ACCESS_TYPE_CHANGE,
 			}
 			afEventsNotification.EvNotifs = append(afEventsNotification.EvNotifs, afNotif)
-			logger.SMpolicylog.Debugw("SM Policy Update Successfully", "trigger", trigger)
+			logger.SMpolicylog.Infow("SM Policy Update Successfully", "trigger", trigger)
 		case models.POLICYCONTROLREQUESTTRIGGER_UE_IP_CH: // SMF notice PCF "ipv4Address" & ipv6AddressPrefix (always)
 			// TODO: Decide new Session Rule / Pcc rule
 			// the released address, compared by value (two pointers are never equal: it was never cleared)
@@ -685,7 +685,7 @@ func updateSmPolicyContextProcedure(request models.SmPolicyUpdateContextData, sm
 			if request.GetIpv6AddressPrefix() != "" {
 				smPolicyContext.Ipv6AddressPrefix = request.Ipv6AddressPrefix
 			}
-			logger.SMpolicylog.Debugw("SM Policy Update Successfully", "trigger", trigger)
+			logger.SMpolicylog.Infow("SM Policy Update Successfully", "trigger", trigger)
 		case models.POLICYCONTROLREQUESTTRIGGER_UE_MAC_CH: // SMF notice PCF when SMF detect new UE MAC
 		case models.POLICYCONTROLREQUESTTRIGGER_AN_CH_COR:
 		// Access Network Charging Correlation Info (subsclause 4.2.6.5.1, 4.2.4.13 in TS29512)
@@ -730,7 +730,7 @@ func updateSmPolicyContextProcedure(request models.SmPolicyUpdateContextData, sm
 			authQos.Var5qi = openapi.PtrInt32(request.SubsDefQos.Var5qi)
 			authQos.Arp = &request.SubsDefQos.Arp
 			authQos.PriorityLevel = *openapi.NewNullableInt32(request.SubsDefQos.PriorityLevel)
-			logger.SMpolicylog.Debugw("SM Policy Update Successfully", "trigger", trigger)
+			logger.SMpolicylog.Infow("SM Policy Update Successfully", "trigger", trigger)
 		case models.POLICYCONTROLREQUESTTRIGGER_SE_AMBR_CH: // Session Ambr Change (subsclause 4.2.4.4 in TS29512) (always)
 			if request.SubsSessAmbr == nil {
 				errCause = "SubsSessAmbr  is nil in Trigger SE_AMBR_CH"
@@ -746,7 +746,7 @@ func updateSmPolicyContextProcedure(request models.SmPolicyUpdateContextData, sm
 			sessRule := (*smPolicyDecision.SessRules)[sessRuleId]
 			sessRule.AuthSessAmbr = request.SubsSessAmbr
 			(*smPolicyDecision.SessRules)[sessRuleId] = sessRule
-			logger.SMpolicylog.Debugw("SM Policy Update Successfully", "trigger", trigger)
+			logger.SMpolicylog.Infow("SM Policy Update Successfully", "trigger", trigger)
 		case models.POLICYCONTROLREQUESTTRIGGER_QOS_NOTIF:
 			// SMF notify PCF when receiving from RAN that QoS can/can't be guaranteed (subsclause 4.2.4.20 in TS29512) (always)
 			// request.QncReports
@@ -764,14 +764,14 @@ func updateSmPolicyContextProcedure(request models.SmPolicyUpdateContextData, sm
 				break
 			}
 			smPolicyContext.UserLocationInfo = request.UserLocationInfo
-			logger.SMpolicylog.Debugw("SM Policy Update Successfully", "trigger", trigger)
+			logger.SMpolicylog.Infow("SM Policy Update Successfully", "trigger", trigger)
 		case models.POLICYCONTROLREQUESTTRIGGER_SCNN_CH: // Change of Serving Network Function
 			if request.ServNfId == nil {
 				errCause = "ServNfId  is nil in Trigger SCNN_CH"
 				break
 			}
 			smPolicyContext.ServNfId = request.ServNfId
-			logger.SMpolicylog.Debugw("SM Policy Update Successfully", "trigger", trigger)
+			logger.SMpolicylog.Infow("SM Policy Update Successfully", "trigger", trigger)
 		case models.POLICYCONTROLREQUESTTRIGGER_RE_TIMEOUT: // Revalidation TimeOut (subsclause 4.2.4.13 in TS29512)
 			// formatTimeStr := time.Now()
 			// formatTimeStr = formatTimeStr.Add(time.Second * 60)
@@ -794,11 +794,11 @@ func updateSmPolicyContextProcedure(request models.SmPolicyUpdateContextData, sm
 				break
 			}
 			smPolicyContext.RatType = request.RatType
-			logger.SMpolicylog.Debugw("SM Policy Update Successfully", "trigger", trigger)
+			logger.SMpolicylog.Infow("SM Policy Update Successfully", "trigger", trigger)
 		case models.POLICYCONTROLREQUESTTRIGGER_REF_QOS_IND_CH: // Change of reflective Qos Indication from UE
 			smPolicyContext.RefQosIndication = request.RefQosIndication
 			// TODO: modify Decision about RefQos in Pcc rule
-			logger.SMpolicylog.Debugw("SM Policy Update Successfully", "trigger", trigger)
+			logger.SMpolicylog.Infow("SM Policy Update Successfully", "trigger", trigger)
 		case models.POLICYCONTROLREQUESTTRIGGER_NUM_OF_PACKET_FILTER: // Interworking Only (always)
 		case models.POLICYCONTROLREQUESTTRIGGER_UE_STATUS_RESUME: // UE State Resume
 			// TODO
@@ -808,7 +808,7 @@ func updateSmPolicyContextProcedure(request models.SmPolicyUpdateContextData, sm
 				break
 			}
 			smPolicyContext.UeTimeZone = request.UeTimeZone
-			logger.SMpolicylog.Debugw("SM Policy Update Successfully", "trigger", trigger)
+			logger.SMpolicylog.Infow("SM Policy Update Successfully", "trigger", trigger)
 		}
 	}
 
