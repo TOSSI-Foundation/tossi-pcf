@@ -114,7 +114,7 @@ var SendRegisterNFInstance = func(nfProfileDynamicConfig NfProfileDynamicConfig)
 		resourceNrfUri = resourceUri[:strings.Index(resourceUri, "/nnrf-nfm/")]
 		retrieveNfInstanceId := resourceUri[strings.LastIndex(resourceUri, "/")+1:]
 		self.NfId = retrieveNfInstanceId
-		logger.ConsumerLog.Debugw("PCF NF profile registered to the NRF")
+		logger.ConsumerLog.Infow("PCF NF profile registered to the NRF")
 		return receivedNfProfile, resourceNrfUri, nil
 	default:
 		return receivedNfProfile, "", fmt.Errorf("unexpected status code returned by the NRF %d", res.StatusCode)
