@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
-	pcf_context "github.com/omec-project/pcf/context"
+	pcf_context "github.com/TOSSI-Foundation/tossi-pcf/context"
 )
 
 const (

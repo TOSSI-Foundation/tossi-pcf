@@ -12,13 +12,13 @@ import (
 
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
-	pcfContext "github.com/omec-project/pcf/context"
-	"github.com/omec-project/pcf/factory"
-	"github.com/omec-project/pcf/internal/notifyevent"
-	"github.com/omec-project/pcf/logger"
-	"github.com/omec-project/pcf/metrics"
-	"github.com/omec-project/pcf/polling"
-	"github.com/omec-project/pcf/util"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
+	"github.com/TOSSI-Foundation/tossi-pcf/factory"
+	"github.com/TOSSI-Foundation/tossi-pcf/internal/notifyevent"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
+	"github.com/TOSSI-Foundation/tossi-pcf/metrics"
+	"github.com/TOSSI-Foundation/tossi-pcf/polling"
+	"github.com/TOSSI-Foundation/tossi-pcf/util"
 )
 
 // defaultPolicyNotificationRate bounds the notification fan-out when nothing is configured.

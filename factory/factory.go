@@ -15,7 +15,7 @@ import (
 	"net/url"
 	"os"
 
-	"github.com/omec-project/pcf/logger"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
 	"go.yaml.in/yaml/v4"
 )
 

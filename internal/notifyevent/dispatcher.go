@@ -10,7 +10,7 @@ import (
 	"sync"
 
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
-	"github.com/omec-project/pcf/logger"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
 )
 
 // EventHandler defines the interface for handling events

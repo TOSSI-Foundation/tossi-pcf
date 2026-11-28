@@ -23,11 +23,11 @@ import (
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnrf_NFDiscovery"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/utils"
-	"github.com/omec-project/pcf/consumer"
-	pcfContext "github.com/omec-project/pcf/context"
-	"github.com/omec-project/pcf/factory"
-	"github.com/omec-project/pcf/producer"
-	"github.com/omec-project/pcf/service"
+	"github.com/TOSSI-Foundation/tossi-pcf/consumer"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
+	"github.com/TOSSI-Foundation/tossi-pcf/factory"
+	"github.com/TOSSI-Foundation/tossi-pcf/producer"
+	"github.com/TOSSI-Foundation/tossi-pcf/service"
 )
 
 const (
