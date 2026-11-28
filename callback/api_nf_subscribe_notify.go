@@ -16,10 +16,10 @@ import (
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/utils"
 	"github.com/TOSSI-Foundation/Tossi-libs/util/httpwrapper"
 	"github.com/gin-gonic/gin"
-	"github.com/omec-project/pcf/consumer"
-	pcfContext "github.com/omec-project/pcf/context"
-	"github.com/omec-project/pcf/logger"
-	"github.com/omec-project/pcf/producer"
+	"github.com/TOSSI-Foundation/tossi-pcf/consumer"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
+	"github.com/TOSSI-Foundation/tossi-pcf/producer"
 )
 
 func HTTPNfSubscriptionStatusNotify(c *gin.Context) {

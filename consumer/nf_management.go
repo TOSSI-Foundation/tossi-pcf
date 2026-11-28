@@ -15,8 +15,8 @@ import (
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnrf_NFManagement"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
-	pcfContext "github.com/omec-project/pcf/context"
-	"github.com/omec-project/pcf/logger"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
 )
 
 type NfProfileDynamicConfig struct {

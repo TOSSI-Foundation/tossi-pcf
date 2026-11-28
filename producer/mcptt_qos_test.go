@@ -8,7 +8,7 @@ import (
 
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
-	"github.com/omec-project/pcf/util"
+	"github.com/TOSSI-Foundation/tossi-pcf/util"
 )
 
 // An MCPTT session (the AF names the MCPTT ID) gets the mission critical 5QIs; any other keeps the media type's.

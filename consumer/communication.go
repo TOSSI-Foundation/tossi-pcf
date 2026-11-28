@@ -15,8 +15,8 @@ import (
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Namf_Communication"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
-	pcf_context "github.com/omec-project/pcf/context"
-	"github.com/omec-project/pcf/logger"
+	pcf_context "github.com/TOSSI-Foundation/tossi-pcf/context"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
 )
 
 func AmfStatusChangeSubscribe(amfUri string, guamiList []models.Guami) (

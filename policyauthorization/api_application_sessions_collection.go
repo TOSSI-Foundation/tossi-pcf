@@ -25,9 +25,9 @@ import (
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/utils"
 	"github.com/TOSSI-Foundation/Tossi-libs/util/httpwrapper"
 	"github.com/gin-gonic/gin"
-	"github.com/omec-project/pcf/logger"
-	"github.com/omec-project/pcf/producer"
-	"github.com/omec-project/pcf/util"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
+	"github.com/TOSSI-Foundation/tossi-pcf/producer"
+	"github.com/TOSSI-Foundation/tossi-pcf/util"
 )
 
 // Post /app-sessions

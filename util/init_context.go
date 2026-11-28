@@ -12,9 +12,9 @@ import (
 
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/google/uuid"
-	pcfContext "github.com/omec-project/pcf/context"
-	"github.com/omec-project/pcf/factory"
-	"github.com/omec-project/pcf/logger"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
+	"github.com/TOSSI-Foundation/tossi-pcf/factory"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
 )
 
 // InitPcfContext Init PCF Context from config file

@@ -12,7 +12,7 @@ import (
 
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnrf_NFDiscovery"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
-	pcfContext "github.com/omec-project/pcf/context"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
 )
 
 func TestSendNfDiscoveryToNrf_DoesNotPanicOnNilResponse(t *testing.T) {

@@ -18,7 +18,7 @@ package uepolicy
 import (
 	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
 	"github.com/gin-gonic/gin"
-	"github.com/omec-project/pcf/logger"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
 )
 
 // Post /:$request.body#/notificationUri/update

@@ -8,7 +8,7 @@ package notifyevent
 import (
 	"fmt"
 
-	"github.com/omec-project/pcf/logger"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
 )
 
 // NotifyListener implements the EventHandler interface

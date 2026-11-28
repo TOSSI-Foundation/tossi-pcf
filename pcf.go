@@ -22,9 +22,9 @@ import (
 	"os"
 
 	tossilog "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
-	pcfContext "github.com/omec-project/pcf/context"
-	"github.com/omec-project/pcf/logger"
-	"github.com/omec-project/pcf/service"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
+	"github.com/TOSSI-Foundation/tossi-pcf/service"
 	"github.com/urfave/cli/v3"
 )
 
