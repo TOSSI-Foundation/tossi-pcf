@@ -17,8 +17,8 @@ import (
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/TOSSI-Foundation/Tossi-libs/util/idgenerator"
-	"github.com/omec-project/pcf/factory"
-	"github.com/omec-project/pcf/logger"
+	"github.com/TOSSI-Foundation/tossi-pcf/factory"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
 )
 
 var pcfCtx *PCFContext

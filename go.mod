@@ -1,4 +1,4 @@
-module github.com/omec-project/pcf
+module github.com/TOSSI-Foundation/tossi-pcf
 
 go 1.26.0
 

@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	pcfContext "github.com/omec-project/pcf/context"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
 )
 
 func TestSendDeregisterNFInstance_AcceptsNoContentOnly(t *testing.T) {

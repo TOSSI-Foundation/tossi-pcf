@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
-	pcfContext "github.com/omec-project/pcf/context"
-	"github.com/omec-project/pcf/factory"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
+	"github.com/TOSSI-Foundation/tossi-pcf/factory"
 )
 
 func TestInitPcfContext_InvalidSupportedFeatureFallsBackToEmpty(t *testing.T) {

@@ -23,11 +23,11 @@ import (
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/utils"
 	"github.com/TOSSI-Foundation/Tossi-libs/util/httpwrapper"
-	pcfContext "github.com/omec-project/pcf/context"
-	"github.com/omec-project/pcf/internal/notifyevent"
-	"github.com/omec-project/pcf/logger"
-	stats "github.com/omec-project/pcf/metrics"
-	"github.com/omec-project/pcf/util"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
+	"github.com/TOSSI-Foundation/tossi-pcf/internal/notifyevent"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
+	stats "github.com/TOSSI-Foundation/tossi-pcf/metrics"
+	"github.com/TOSSI-Foundation/tossi-pcf/util"
 )
 
 const appSessionCallbackTimeout = 10 * time.Second

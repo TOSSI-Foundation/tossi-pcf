@@ -24,8 +24,8 @@ import (
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/nfConfigApi"
-	"github.com/omec-project/pcf/consumer"
-	"github.com/omec-project/pcf/util"
+	"github.com/TOSSI-Foundation/tossi-pcf/consumer"
+	"github.com/TOSSI-Foundation/tossi-pcf/util"
 )
 
 const applicationJson = "application/json"

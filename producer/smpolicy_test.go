@@ -19,9 +19,9 @@ import (
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/nfConfigApi"
-	"github.com/omec-project/pcf/factory"
-	"github.com/omec-project/pcf/polling"
-	"github.com/omec-project/pcf/util"
+	"github.com/TOSSI-Foundation/tossi-pcf/factory"
+	"github.com/TOSSI-Foundation/tossi-pcf/polling"
+	"github.com/TOSSI-Foundation/tossi-pcf/util"
 )
 
 var testSnssai = models.Snssai{

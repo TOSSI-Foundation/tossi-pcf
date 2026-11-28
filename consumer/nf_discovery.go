@@ -15,9 +15,9 @@ import (
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/Nnrf_NFDiscovery"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	nrfCache "github.com/TOSSI-Foundation/Tossi-libs/openapi/nrfcache"
-	pcfContext "github.com/omec-project/pcf/context"
-	"github.com/omec-project/pcf/logger"
-	"github.com/omec-project/pcf/util"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
+	"github.com/TOSSI-Foundation/tossi-pcf/util"
 )
 
 var (

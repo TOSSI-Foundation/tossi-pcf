@@ -20,7 +20,7 @@ import (
 
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
-	"github.com/omec-project/pcf/consumer"
+	"github.com/TOSSI-Foundation/tossi-pcf/consumer"
 )
 
 func startRegistrationServiceForTest(t *testing.T, ch <-chan consumer.NfProfileDynamicConfig) (context.CancelFunc, <-chan struct{}) {

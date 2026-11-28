@@ -18,8 +18,8 @@ import (
 
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/models"
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/nfConfigApi"
-	"github.com/omec-project/pcf/consumer"
-	"github.com/omec-project/pcf/logger"
+	"github.com/TOSSI-Foundation/tossi-pcf/consumer"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
 )
 
 const (

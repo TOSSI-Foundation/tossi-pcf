@@ -21,11 +21,11 @@ import (
 	"github.com/TOSSI-Foundation/Tossi-libs/openapi/utils"
 	"github.com/TOSSI-Foundation/Tossi-libs/util/httpwrapper"
 	"github.com/TOSSI-Foundation/Tossi-libs/util/idgenerator"
-	pcfContext "github.com/omec-project/pcf/context"
-	"github.com/omec-project/pcf/logger"
-	stats "github.com/omec-project/pcf/metrics"
-	"github.com/omec-project/pcf/polling"
-	"github.com/omec-project/pcf/util"
+	pcfContext "github.com/TOSSI-Foundation/tossi-pcf/context"
+	"github.com/TOSSI-Foundation/tossi-pcf/logger"
+	stats "github.com/TOSSI-Foundation/tossi-pcf/metrics"
+	"github.com/TOSSI-Foundation/tossi-pcf/polling"
+	"github.com/TOSSI-Foundation/tossi-pcf/util"
 )
 
 var getSlicePccPolicy = polling.GetSlicePccPolicy
