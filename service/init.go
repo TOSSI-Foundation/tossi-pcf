@@ -21,7 +21,6 @@ import (
 	nrfCache "github.com/TOSSI-Foundation/Tossi-libs/openapi/nrfcache"
 	"github.com/TOSSI-Foundation/Tossi-libs/util/http2_util"
 	utilLogger "github.com/TOSSI-Foundation/Tossi-libs/util/logger"
-	"github.com/gin-contrib/cors"
 	"github.com/TOSSI-Foundation/tossi-pcf/ampolicy"
 	"github.com/TOSSI-Foundation/tossi-pcf/bdtpolicy"
 	"github.com/TOSSI-Foundation/tossi-pcf/callback"
@@ -39,6 +38,7 @@ import (
 	"github.com/TOSSI-Foundation/tossi-pcf/smpolicy"
 	"github.com/TOSSI-Foundation/tossi-pcf/uepolicy"
 	"github.com/TOSSI-Foundation/tossi-pcf/util"
+	"github.com/gin-contrib/cors"
 	"github.com/urfave/cli/v3"
 )
 
@@ -105,7 +105,7 @@ func (pcf *PCF) setLogLevel() {
 
 func (pcf *PCF) Start() {
 	logger.InitLog.Infow("Starting the NF services")
-	router := utilLogger.NewGinWithZap(logger.GinLog)
+	router := logger.NewGinWithZap(logger.GinLog)
 
 	bdtpolicy.AddService(router)
 	smpolicy.AddService(router)
